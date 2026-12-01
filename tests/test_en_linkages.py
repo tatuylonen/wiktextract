@@ -1949,3 +1949,47 @@ class EnLinkageTests(unittest.TestCase):
                 {"source": "Thesaurus:jerk", "word": "assbucket"},
             ],
         )
+
+    def test_nv_root_terms(self):
+        self.wxr.config.capture_language_codes = None
+        self.wxr.wtp.add_page(
+            "Template:nv-root-terms",
+            10,
+            "[[:Category:Navajo terms belonging to the root {{BASEPAGENAME}}"
+            " {{#if:{{{1|}}}| ({{{1}}}) | }}]]",
+        )
+        data = parse_page(
+            self.wxr,
+            "-NIID",
+            """==Navajo==
+===Etymology 1===
+====Root====
+# to want
+
+=====Derived terms=====
+{{nv-root-terms|desire}}
+
+===Etymology 2===
+====Root====
+# to say
+
+=====Derived terms=====
+{{nv-root-terms|say}}""",
+        )
+        self.assertEqual(
+            [entry.get("derived") for entry in data],
+            [
+                [
+                    {
+                        "source": "Category:Navajo terms belonging to the"
+                        " root -NIID (desire)"
+                    }
+                ],
+                [
+                    {
+                        "source": "Category:Navajo terms belonging to the"
+                        " root -NIID (say)"
+                    }
+                ],
+            ],
+        )

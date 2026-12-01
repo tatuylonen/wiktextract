@@ -398,6 +398,22 @@ def extract_zh_dial_template(
         data_extend(word_entry, "synonyms", linkage_list)
 
 
+def extract_nv_root_terms_template(
+    wxr: WiktextractContext,
+    word_entry: WordData,
+    linkage_type: str,
+    t_node: TemplateNode,
+) -> None:
+    # https://en.wiktionary.org/wiki/Template:nv-root-terms
+    # The term list comes from `#categorytree`, which isn't implemented,
+    # so keep the category name for users to collate.
+    category = f"Navajo terms belonging to the root {wxr.wtp.title}"
+    root_sense = clean_node(wxr, None, t_node.template_parameters.get(1, ""))
+    if root_sense != "":
+        category += f" ({root_sense})"
+    data_append(word_entry, linkage_type, {"source": "Category:" + category})
+
+
 def parse_linkage(
     wxr: WiktextractContext,
     data: WordData,
@@ -433,6 +449,11 @@ def parse_linkage(
     for node in linkagenode.children:
         if isinstance(node, TemplateNode) and node.template_name == "zh-dial":
             extract_zh_dial_template(wxr, data, node, l_sense)
+        elif (
+            isinstance(node, TemplateNode)
+            and node.template_name == "nv-root-terms"
+        ):
+            extract_nv_root_terms_template(wxr, data, field, node)
         elif isinstance(node, WikiNode) and node.kind == NodeKind.LIST:
             for list_item in node.find_child(NodeKind.LIST_ITEM):
                 for t_node in list_item.find_child(NodeKind.TEMPLATE):
