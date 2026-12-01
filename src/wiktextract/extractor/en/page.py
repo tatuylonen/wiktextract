@@ -3318,7 +3318,9 @@ def parse_language(
                     continue
                 # print("      UNEXPECTED: {}".format(node))
                 # Clean the node to collect category links
-                clean_node(wxr, etym_data, node, template_fn=skip_template_fn)
+                clean_node(
+                    wxr, select_data(), node, template_fn=skip_template_fn
+                )
                 continue
             t = clean_node(
                 wxr, etym_data, node.sarg if node.sarg else node.largs

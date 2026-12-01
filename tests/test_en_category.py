@@ -56,3 +56,29 @@ class TestEnCategory(TestCase):
 {{C|en|Beetles|Games}}""",
         )
         self.assertEqual(page_data[0]["categories"], ["en:Beetles", "en:Games"])
+
+    def test_category_above_etymology_section(self):
+        from wiktextract.extractor.en.page import parse_page
+
+        self.wxr.config.capture_language_codes = None
+        self.wxr.wtp.add_page(
+            "Template:ar-rootbox",
+            10,
+            "[[Category:Arabic terms belonging to the root {{{1}}}]]",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "تشغيل",
+            """==Arabic==
+{{ar-rootbox|ش غ ل}}
+
+===Etymology===
+Verbal noun of شَغَّلَ.
+
+===Noun===
+# operation""",
+        )
+        self.assertIn(
+            "Arabic terms belonging to the root ش غ ل",
+            page_data[0]["categories"],
+        )
