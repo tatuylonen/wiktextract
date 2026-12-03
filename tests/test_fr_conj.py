@@ -753,12 +753,11 @@ class TestNotes(TestCase):
         self.assertEqual(
             data[0]["forms"],
             [
+                {"form": "herrlich", "tags": ["positive"]},
                 {"form": "herrlicher", "tags": ["comparative"]},
                 {"form": "am herrlichsten", "tags": ["superlative"]},
                 {
-                    "article": "der",
                     "form": "herrliche",
-                    "source": "Annexe:Déclinaison en allemand/herrlich",
                     "tags": [
                         "singular",
                         "masculine",
@@ -766,6 +765,8 @@ class TestNotes(TestCase):
                         "weak",
                         "nominative",
                     ],
+                    "source": "Annexe:Déclinaison en allemand/herrlich",
+                    "article": "der",
                 },
             ],
         )
