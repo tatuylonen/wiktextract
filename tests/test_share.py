@@ -54,3 +54,14 @@ class TestBoldOffsets(unittest.TestCase):
             extra_node_kind=NodeKind.ITALIC,
         )
         self.assertEqual(data["bold_text_offsets"], [(18, 25)])
+
+    def test_empty_bold_node(self):
+        # an empty bold node must not produce zero length offsets
+        self.wxr.wtp.start_page("foo")
+        root = self.wxr.wtp.parse("a <b></b> test '''foo'''")
+        text = clean_node(self.wxr, None, root)
+        data = {}
+        calculate_bold_offsets(
+            self.wxr, root, text, data, "bold_text_offsets"
+        )
+        self.assertEqual(data["bold_text_offsets"], [(7, 10)])
