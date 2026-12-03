@@ -46,11 +46,12 @@ class TestInflection(TestCase):
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
+                {"form": "productrice", "tags": ["singular"]},
                 {
                     "form": "productrices",
                     "tags": ["plural"],
                     "ipas": ["\\pʁɔ.dyk.tʁis\\"],
-                }
+                },
             ],
         )
 
@@ -82,19 +83,24 @@ class TestInflection(TestCase):
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
                 {
-                    "ipas": ["\\a.ni.mo\\"],
-                    "tags": ["plural", "masculine"],
+                    "form": "animal",
+                    "tags": ["singular", "masculine"],
+                    "ipas": ["\\a.ni.mal\\"],
+                },
+                {
                     "form": "animaux",
+                    "tags": ["plural", "masculine"],
+                    "ipas": ["\\a.ni.mo\\"],
                 },
                 {
-                    "ipas": ["\\a.ni.mal\\"],
-                    "tags": ["singular", "feminine"],
                     "form": "animale",
+                    "tags": ["singular", "feminine"],
+                    "ipas": ["\\a.ni.mal\\"],
                 },
                 {
-                    "ipas": ["\\a.ni.mal\\"],
-                    "tags": ["plural", "feminine"],
                     "form": "animales",
+                    "tags": ["plural", "feminine"],
+                    "ipas": ["\\a.ni.mal\\"],
                 },
             ],
         )
@@ -120,10 +126,15 @@ class TestInflection(TestCase):
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
                 {
-                    "ipas": ["\\ˈɹæʃ.ənz\\", "\\ˈɹeɪʃ.ənz\\"],
-                    "tags": ["plural"],
+                    "form": "ration",
+                    "tags": ["singular"],
+                    "ipas": ["\\ˈɹæʃ.ən\\", "\\ˈɹeɪʃ.ən\\"],
+                },
+                {
                     "form": "rations",
-                }
+                    "tags": ["plural"],
+                    "ipas": ["\\ˈɹæʃ.ənz\\", "\\ˈɹeɪʃ.ənz\\"],
+                },
             ],
         )
 
@@ -179,7 +190,10 @@ class TestInflection(TestCase):
         extract_inflection(self.wxr, page_data, root.children[0])
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
-            [{"tags": ["plural"], "form": "animales"}],
+            [
+                {"form": "animal", "tags": ["singular"]},
+                {"form": "animales", "tags": ["plural"]},
+            ],
         )
 
     def test_no_column_headers(self):
@@ -203,7 +217,10 @@ class TestInflection(TestCase):
         extract_inflection(self.wxr, page_data, root.children[0])
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
-            [{"tags": ["Traditional-Chinese"], "form": "一萬"}],
+            [
+                {"form": "一万", "tags": ["Simplified-Chinese"]},
+                {"tags": ["Traditional-Chinese"], "form": "一萬"},
+            ],
         )
 
     def test_fr_accord_s(self):
@@ -237,13 +254,18 @@ class TestInflection(TestCase):
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
                 {
-                    "tags": ["singular", "feminine"],
+                    "form": "aastais",
+                    "tags": ["singular", "plural", "masculine"],
+                    "ipas": ["\\a.a.stɛ\\"],
+                },
+                {
                     "form": "aastaise",
+                    "tags": ["singular", "feminine"],
                     "ipas": ["\\a.a.stɛz\\"],
                 },
                 {
-                    "tags": ["plural", "feminine"],
                     "form": "aastaises",
+                    "tags": ["plural", "feminine"],
                     "ipas": ["\\a.a.stɛz\\"],
                 },
             ],
@@ -340,6 +362,15 @@ class TestInflection(TestCase):
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
                 {
+                    "form": "fenil",
+                    "tags": [
+                        "singular",
+                        "indefinite",
+                        "nominative",
+                        "accusative",
+                    ],
+                },
+                {
                     "form": "fenilul",
                     "tags": [
                         "singular",
@@ -400,6 +431,7 @@ class TestInflection(TestCase):
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
+                {"form": "robot", "tags": ["indefinite", "singular"]},
                 {"form": "roboten", "tags": ["definite", "singular"]},
                 {"form": "robotar", "tags": ["indefinite", "plural"]},
                 {"form": "robotarna", "tags": ["definite", "plural"]},
@@ -429,6 +461,7 @@ class TestInflection(TestCase):
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
+                {"form": "robot", "tags": ["singular", "nominative"]},
                 {"form": "roboti", "tags": ["plural", "nominative"]},
                 {"form": "robotové", "tags": ["plural", "nominative"]},
             ],
@@ -460,6 +493,11 @@ class TestInflection(TestCase):
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
+                {
+                    "form": "new",
+                    "tags": ["positive"],
+                    "ipas": ["\\ˈnu\\", "\\ˈnjuː\\"],
+                },
                 {
                     "form": "newer",
                     "tags": ["comparative"],
@@ -567,14 +605,9 @@ class TestInflection(TestCase):
         self.assertEqual(
             [d.model_dump(exclude_defaults=True) for d in page_data[-1].forms],
             [
-                {
-                    "form": "poltroned",
-                    "tags": ["plural", "unmutated"],
-                },
-                {
-                    "form": "poltronien",
-                    "tags": ["plural", "unmutated"],
-                },
+                {"form": "poltron", "tags": ["singular", "unmutated"]},
+                {"form": "poltroned", "tags": ["plural", "unmutated"]},
+                {"form": "poltronien", "tags": ["plural", "unmutated"]},
             ],
         )
 
@@ -718,6 +751,18 @@ class TestInflection(TestCase):
                     "tags": ["feminine", "singular", "subject", "oblique"],
                 },
                 {
+                    "form": "mort",
+                    "tags": [
+                        "neuter",
+                        "singular",
+                        "subject",
+                        "oblique",
+                        "plural",
+                    ],
+                },
+                {"form": "mort", "tags": ["masculine", "singular", "oblique"]},
+                {"form": "mort", "tags": ["masculine", "plural", "subject"]},
+                {
                     "form": "mortes",
                     "tags": ["feminine", "plural", "subject", "oblique"],
                 },
@@ -787,7 +832,11 @@ class TestInflection(TestCase):
 # [[cœur|Cœur]].""",
         )
         self.assertEqual(
-            data[0]["forms"], [{"form": "coraçones", "tags": ["plural"]}]
+            data[0]["forms"],
+            [
+                {"form": "coraçon", "tags": ["singular"]},
+                {"form": "coraçones", "tags": ["plural"]},
+            ],
         )
 
     def test_ancient_greek_article(self):
@@ -821,14 +870,19 @@ class TestInflection(TestCase):
             data[0]["forms"],
             [
                 {
-                    "article": "αἱ",
-                    "form": "Μοῦσαι",
-                    "tags": ["plural", "nominative"],
+                    "form": "Μοῦσα",
+                    "tags": ["singular", "nominative"],
+                    "article": "ἡ",
                 },
                 {
-                    "article": "τὼ",
+                    "form": "Μοῦσαι",
+                    "tags": ["plural", "nominative"],
+                    "article": "αἱ",
+                },
+                {
                     "form": "Μούσα",
                     "tags": ["dual", "nominative"],
+                    "article": "τὼ",
                 },
             ],
         )
@@ -879,6 +933,7 @@ class TestInflection(TestCase):
         self.assertEqual(
             data[0]["forms"],
             [
+                {"form": "ikäinen", "tags": ["singular", "accusative"]},
                 {"form": "ikäisen", "tags": ["singular", "accusative"]},
                 {"form": "ikäiseni", "tags": ["singular", "first-person"]},
             ],
