@@ -171,6 +171,9 @@ def calculate_bold_offsets(
                 bold_words.add(link_text)
 
     for bold_word in bold_words:
+        if len(bold_word) == 0:
+            # an empty pattern matches at every position of the text
+            continue
         for m in re.finditer(re.escape(bold_word), node_text):
             offsets.append((m.start(), m.end()))
     if len(offsets) > 0:
