@@ -1,10 +1,12 @@
-from typing import Union
+from collections import ChainMap
 
+from . import turkic_tags as turkic
+from .misc_types import TagTranslations
 from .models import WordEntry
 
 # https://ru.wiktionary.org/wiki/Викисловарь:Условные_сокращения
 # Стиль
-STYLE_TAGS: dict[str, Union[str, list[str]]] = {
+STYLE_TAGS: TagTranslations = {
     "бран.": "offensive",
     "вульг.": "vulgar",
     "высок.": "honorific",
@@ -68,7 +70,7 @@ STYLE_TAGS: dict[str, Union[str, list[str]]] = {
 }
 
 # Предметные области
-TOPICS = {
+TOPICS: TagTranslations = {
     "авиац.": "aeronautics",
     "автомоб.": "automotive",
     "агрон.": "agriculture",
@@ -220,7 +222,7 @@ SLANG_TOPICS = {
 }
 
 # Грамматические категории
-GRAMMATICAL_TAGS = {
+GRAMMATICAL_TAGS: TagTranslations = {
     "3л.": "impersonal",
     "адъектив.": "adjective",
     "безл.": "impersonal",
@@ -298,10 +300,31 @@ GRAMMATICAL_TAGS = {
     # Template:гл pt 1 reg
     "particípio": "participle",
     "gerúndio": "gerund",
+    # https://github.com/tatuylonen/wiktextract/issues/1734
+    "исх.": "ablative",
+    "местно-временной падеж": "locative",
+    "дат.-н.": "dative",
+    "осн.": "nominative",
+    "н.": "dative",
+    "вн.": "accusative",
+    "дт.": "dative",
+    "рз.": "partitive",
+    "ис.": "ablative",
+    "ор.": "instrumental",
+    "св.": "comiatives",
+    "принадлежность": "possessive",
+    "2 веж.": "second-person formal",
+    "простое склонени": "",  # ignore
+    "1-е лицо ед. ч. (мой)": "first-person singular possessive",
+    "2-е лицо ед. ч. (твой)": "second-person singular possessive",
+    "3-е лицо ед. ч. (его)": "third-person singular possessive",
+    "1-е лицо мн. ч. (наш)": "first-person plural possessive",
+    "2-е лицо мн. ч. (ваш)": "second-person plural possessive",
+    "3-е лицо мн. ч. (их)": "third-person plural possessive",
 }
 
 # Прочие сокращения
-OTHER_TAGS = {
+OTHER_TAGS: TagTranslations = {
     "букв.": "literary",
     # "искаж.": "искажённое",
     "неправ.": "irregular",
@@ -412,7 +435,7 @@ OTHER_TAGS = {
     "эта форма слова или ударение является нестандартной для данной схемы словоизменения": "nonstandard",
 }
 
-CASE_TAGS = {
+CASE_TAGS: TagTranslations = {
     # Шаблон:сущ ru m a 1a
     "им.": "nominative",
     "р.": "genitive",
@@ -446,7 +469,7 @@ CASE_TAGS = {
     "разделительный падеж": "partitive",
 }
 
-TENSE_TAGS = {
+TENSE_TAGS: TagTranslations = {
     # Шаблон:Гл-блок
     "наст.": "present",
     "будущ.": "future",
@@ -487,7 +510,7 @@ TENSE_TAGS = {
     "будущее время": "future",
 }
 
-MOOD_TAGS = {
+MOOD_TAGS: TagTranslations = {
     # Шаблон:Гл-блок
     "повелит.": "imperative",
     # Template:гл la 1
@@ -496,7 +519,7 @@ MOOD_TAGS = {
     "imperatīvus": "imperative",
 }
 
-PERSON_TAGS = {
+PERSON_TAGS: TagTranslations = {
     # Шаблон:Гл-блок
     "я": ["first-person", "singular"],
     "ты": ["second-person", "singular"],
@@ -513,7 +536,7 @@ PERSON_TAGS = {
     "3-е л. ед. ч.": ["third-person", "singular"],
 }
 
-VOICE_TAGS = {
+VOICE_TAGS: TagTranslations = {
     # Шаблон:Гл-блок
     "пр. действ.": "active",
     "деепр.": "adverbial",
@@ -523,7 +546,7 @@ VOICE_TAGS = {
     "pass.": "passive",
 }
 
-NUMBER_TAGS = {
+NUMBER_TAGS: TagTranslations = {
     # Шаблон:сущ cu (-а)
     "дв. ч.": "dual",
     "часто мн. ч.": ["often", "plural"],
@@ -534,7 +557,7 @@ NUMBER_TAGS = {
     "pl.": "plural",
 }
 
-TRANSLATION_TAGS = {
+TRANSLATION_TAGS: TagTranslations = {
     # Шаблон:перев-блок
     # https://en.wikipedia.org/wiki/Azerbaijani_alphabet
     # https://ru.wiktionary.org/wiki/Модуль:languages/data
@@ -564,7 +587,7 @@ TRANSLATION_TAGS = {
     "устный": "colloquial",
 }
 
-MORPHOLOGICAL_TEMPLATE_TAGS = {
+MORPHOLOGICAL_TEMPLATE_TAGS: TagTranslations = {
     # "Шаблон:inflection/ru/noun/text" used in "сущ-ru"
     "одушевлённое": "animate",
     "неодушевлённое": "inanimate",
@@ -602,7 +625,7 @@ MORPHOLOGICAL_TEMPLATE_TAGS = {
     "возвратный": "reflexive",
 }
 
-TAGS = {
+TAGS: TagTranslations = {
     **STYLE_TAGS,
     **GRAMMATICAL_TAGS,
     **OTHER_TAGS,
@@ -615,13 +638,25 @@ TAGS = {
     **TRANSLATION_TAGS,
 }
 
+overlays: dict[str, TagTranslations] = {
+    "tat": turkic.TATAR,
+    "bak": turkic.BASHKIR,
+    "kir": turkic.KYRGYZ,
+    "kjh": turkic.KHAKAS,
+    "alt": turkic.ALTAI,
+}
 
-def translate_raw_tags(data: WordEntry) -> None:
+
+def translate_raw_tags(data: WordEntry, lang_code: str | None = None) -> None:
+    if lang_code is not None and lang_code in overlays:
+        tags = ChainMap(overlays[lang_code], TAGS)
+    else:
+        tags = ChainMap(TAGS)
     raw_tags = []
     for raw_tag in data.raw_tags:
         raw_tag_lower = raw_tag.lower()
-        if raw_tag_lower in TAGS:
-            tr_data = TAGS[raw_tag_lower]
+        if raw_tag_lower in tags:
+            tr_data = tags[raw_tag_lower]
             if isinstance(tr_data, str):
                 data.tags.append(tr_data)
             elif isinstance(tr_data, list):
