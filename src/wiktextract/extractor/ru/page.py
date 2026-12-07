@@ -310,6 +310,10 @@ def parse_page(
             and lang_code not in wxr.config.capture_language_codes
         ):
             continue
+        if lang_code != "unknown":
+            wxr.lang = lang_code
+        else:
+            wxr.lang = None
         categories = {"categories": []}
         lang_name = clean_node(wxr, categories, level1_node.largs)
         wxr.wtp.start_section(lang_name)
