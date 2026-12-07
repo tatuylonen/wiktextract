@@ -423,3 +423,99 @@ class TestLinkage(TestCase):
                 }
             ],
         )
+
+    def test_turkic_case_labels(self):
+        # https://ru.wiktionary.org/wiki/китап (Tatar)
+        # "Прит." is the genitive here, not a possessive form
+        self.wxr.wtp.add_page(
+            "Шаблон:сущ tt задн согласн озвонч",
+            10,
+            """{| class="morfotable tt" cellpadding="2" rules="all"
+! width="30%" | [[падеж]]
+! width="35%" | ед.&nbsp;ч.
+! width="35%" | мн.&nbsp;ч.
+|-
+! [[притяжательный|Прит.]]
+| китапның
+| китапларның
+|-
+! [[исходный|Исх.]]
+| китаптан
+| китаплардан
+|-
+| colspan=3 style="padding: 0;" |
+{| class ="collapsible collapsed" cellpadding="2" rules="all" width="100%"
+|-
+! style="border-right: 0;" |
+! colspan="2" style="border-left: 0" | Принадлежность
+|-
+! width="30%" | [[лицо]]
+! width="35%" | ед. ч.
+! width="35%" | мн. ч.
+|-
+! [[первое лицо|1-е]]
+| китабым
+| китабыбыз
+|}
+|}""",
+        )
+        self.wxr.wtp.start_page("китап")
+        root = self.wxr.wtp.parse("{{сущ tt задн согласн озвонч}}")
+        word_entry = WordEntry(
+            word="китап", pos="noun", lang_code="tt", lang="Татарский"
+        )
+        extract_morphological_section(self.wxr, [word_entry], root)
+        self.assertEqual(
+            [f.model_dump(exclude_defaults=True) for f in word_entry.forms],
+            [
+                {"form": "китапның", "tags": ["singular", "genitive"]},
+                {"form": "китапларның", "tags": ["plural", "genitive"]},
+                {"form": "китаптан", "tags": ["singular", "ablative"]},
+                {"form": "китаплардан", "tags": ["plural", "ablative"]},
+                {
+                    "form": "китабым",
+                    "tags": ["possessive", "singular", "first-person"],
+                },
+                {
+                    "form": "китабыбыз",
+                    "tags": ["possessive", "plural", "first-person"],
+                },
+            ],
+        )
+
+    def test_yakut_case_labels(self):
+        # https://ru.wiktionary.org/wiki/муоста
+        # "Ср." is the comparative case here, not the neuter gender
+        self.wxr.wtp.add_page(
+            "Шаблон:сущ sah decl-v0 01",
+            10,
+            """{| class="wikitable"
+|-
+! colspan="2" | [[падеж|Падеж]]
+! colspan="3" | [[единственное число|ед. ч.]]
+! colspan="3" | [[множественное число|мн. ч.]]
+|-
+! colspan="2" | [[дательный падеж|Дт.]]
+| colspan="3" | муостаҕа
+| colspan="3" | муосталарга
+|-
+! colspan="2" | [[сравнительный падеж|Ср.]]
+| colspan="3" | муостатааҕар
+| colspan="3" | муосталардааҕар
+|}""",
+        )
+        self.wxr.wtp.start_page("муоста")
+        root = self.wxr.wtp.parse("{{сущ sah decl-v0 01}}")
+        word_entry = WordEntry(
+            word="муоста", pos="noun", lang_code="sah", lang="Якутский"
+        )
+        extract_morphological_section(self.wxr, [word_entry], root)
+        self.assertEqual(
+            [f.model_dump(exclude_defaults=True) for f in word_entry.forms],
+            [
+                {"form": "муостаҕа", "tags": ["singular", "dative"]},
+                {"form": "муосталарга", "tags": ["plural", "dative"]},
+                {"form": "муостатааҕар", "tags": ["singular", "comparative"]},
+                {"form": "муосталардааҕар", "tags": ["plural", "comparative"]},
+            ],
+        )

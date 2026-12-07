@@ -444,6 +444,35 @@ CASE_TAGS = {
     # Template:сущ ru m ina 1c
     "местный падеж": "locative",
     "разделительный падеж": "partitive",
+    # Turkic declension tables: Шаблон:сущ tt, ba, kum, ky, uz, sah
+    "исх.": "ablative",  # исходный
+    "местно-временной падеж": "locative",  # Bashkir "М." link target
+    "дат.-н.": "dative",  # дательно-направительный, Kyrgyz
+    "осн.": "nominative",  # основной, Kumyk
+    "принадлежность": "possessive",
+    "1-е лицо ед. ч. (мой)": ["first-person", "possessive"],
+    "2-е лицо ед. ч. (твой)": ["second-person", "possessive"],
+    "3-е лицо ед. ч. (его)": ["third-person", "possessive"],
+    "1-е лицо мн. ч. (наш)": ["first-person", "possessive"],
+    "2-е лицо мн. ч. (ваш)": ["second-person", "possessive"],
+    "3-е лицо мн. ч. (их)": ["third-person", "possessive"],
+    "2 веж.": ["second-person", "formal"],  # Kyrgyz
+    # Yakut: Шаблон:сущ sah
+    "вн.": "accusative",
+    "дт.": "dative",
+    "рз.": "partitive",
+    "ис.": "ablative",
+    "ор.": "instrumental",
+    "св.": "comitative",
+}
+
+# Row labels whose meaning depends on the language of the table.
+# In Russian grammars of Turkic languages "Прит." (притяжательный падеж) is the
+# genitive case, not a possessive form, and Yakut "Ср." is the comparative case.
+LANG_CASE_TAGS = {
+    "прит.": {lang: "genitive" for lang in ["tt", "ba", "ky", "kjh", "alt"]},
+    "ср.": {"sah": "comparative"},
+    "н.": {"kum": "dative", "kjh": "directive"},
 }
 
 TENSE_TAGS = {
@@ -616,16 +645,17 @@ TAGS = {
 }
 
 
-def translate_raw_tags(data: WordEntry) -> None:
+def translate_raw_tags(data: WordEntry, lang_code: str = "") -> None:
     raw_tags = []
     for raw_tag in data.raw_tags:
         raw_tag_lower = raw_tag.lower()
-        if raw_tag_lower in TAGS:
+        if lang_code in LANG_CASE_TAGS.get(raw_tag_lower, {}):
+            data.tags.append(LANG_CASE_TAGS[raw_tag_lower][lang_code])
+        elif raw_tag_lower in TAGS:
             tr_data = TAGS[raw_tag_lower]
-            if isinstance(tr_data, str):
-                data.tags.append(tr_data)
-            elif isinstance(tr_data, list):
-                data.tags.extend(tr_data)
+            for tag in [tr_data] if isinstance(tr_data, str) else tr_data:
+                if tag not in data.tags:
+                    data.tags.append(tag)
         elif hasattr(data, "topics"):
             tr_data = ""
             if raw_tag_lower in TOPICS:
