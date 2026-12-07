@@ -1,8 +1,10 @@
 from collections import ChainMap
 
+from mediawiki_langcodes import name_to_code
+
 from . import turkic_tags as turkic
 from .misc_types import TagTranslations
-from .models import WordEntry
+from .models import HasRawTags
 
 # https://ru.wiktionary.org/wiki/Викисловарь:Условные_сокращения
 # Стиль
@@ -639,19 +641,20 @@ TAGS: TagTranslations = {
 }
 
 overlays: dict[str, TagTranslations] = {
-    "tat": turkic.TATAR,
-    "bak": turkic.BASHKIR,
-    "kir": turkic.KYRGYZ,
-    "kjh": turkic.KHAKAS,
-    "alt": turkic.ALTAI,
+    name_to_code("Tatar"): turkic.TATAR,
+    name_to_code("Bashkir"): turkic.BASHKIR,
+    name_to_code("Kyrgyz"): turkic.KYRGYZ,
+    name_to_code("Khakas"): turkic.KHAKAS,
+    name_to_code("Altai"): turkic.ALTAI,
 }
 
+default_chain_map = ChainMap(TAGS)
 
-def translate_raw_tags(data: WordEntry, lang_code: str | None = None) -> None:
+def translate_raw_tags(data: HasRawTags, lang_code: str | None = None) -> None:
     if lang_code is not None and lang_code in overlays:
         tags = ChainMap(overlays[lang_code], TAGS)
     else:
-        tags = ChainMap(TAGS)
+        tags = default_chain_map
     raw_tags = []
     for raw_tag in data.raw_tags:
         raw_tag_lower = raw_tag.lower()

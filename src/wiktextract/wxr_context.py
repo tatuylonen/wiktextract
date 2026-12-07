@@ -23,7 +23,7 @@ class WiktextractContext:
 
         self.config = config
         self.wtp = wtp
-        self.lang = None
+        self.lang: str | None = None
         self.word = None
         self.pos = None
         self.thesaurus_db_path = wtp.db_path.with_stem(  # type: ignore[union-attr]

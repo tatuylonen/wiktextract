@@ -423,3 +423,123 @@ class TestLinkage(TestCase):
                 }
             ],
         )
+
+    def test_turkic_raw_tags(self):
+        self.wxr.wtp.add_page(
+            "Шаблон:-tt-", 10, "Татарский[[Категория:Татарский язык|китап]]"
+        )
+        self.wxr.wtp.add_page(
+            "Шаблон:сущ tt задн согласн озвонч",
+            10,
+            """
+{| class="morfotable tt" cellpadding="2" rules="all"
+! width="30%" | [[падеж]]
+! width="35%" style="min-width: 70px" | ед.&nbsp;ч.
+! width="35%" style="min-width: 70px" | мн.&nbsp;ч.
+|-
+! [[именительный|Им.]]
+| китап
+| китаплар
+|-
+! [[притяжательный|Прит.]]
+| китапның
+| китапларның
+|-
+! [[дательный|Д.]]
+| китапка
+| китапларга
+|-
+! [[винительный|В.]]
+| китапны
+| китапларны
+|-
+! [[местный|М.]]
+| китапта
+| китапларда
+|-
+! [[исходный|Исх.]]
+| китаптан
+| китаплардан
+|-
+| colspan=3 style="padding: 0;" |
+{| class ="collapsible collapsed" style="border: 1px solid #6699СС; border-collapse:collapse;" cellpadding="2" rules="all" width="100%"
+|-
+! style="width: 30%; border-right: 0; font-size:smaller; vertical-align: middle; text-align:left; font-weight: normal;" | 
+! colspan="2" style="border-left: 0" | Принадлежность
+|-
+! width="30%" | [[лицо]]
+! width="35%" | ед. ч.
+! width="35%" | мн. ч.
+|-
+! [[первое лицо|1-е]]
+| китабым
+| китабыбыз
+|-
+! [[второе лицо|2-е]]
+| китабың
+| китабыгыз
+|-
+! [[третье лицо|3-е]]
+| китабы
+| китаплары
+|}
+|-
+|}<b>ки<span class="hyph" style="color:lightgreen;">-</span>та́п</b>
+
+Существительное.[[Категория:Татарские существительные]]""",  # noqa: E501
+        )
+        word_entry = parse_page(
+            self.wxr,
+            "китап",
+            """= {{-tt-}} =
+
+=== Морфологические и синтаксические свойства ===
+{{сущ tt задн согласн озвонч|китап|китаб|слоги={{по слогам|ки|та́п}}}}
+
+==== Значение ====
+# [[книга]]
+""",
+        )
+        assert len(word_entry) == 1
+        forms = word_entry[0]["forms"]
+        print(forms)
+        self.assertEqual(
+            forms,
+            [
+                {"form": "китаплар", "tags": ["plural", "nominative"]},
+                {"form": "китапның", "tags": ["singular", "genitive"]},
+                {"form": "китапларның", "tags": ["plural", "genitive"]},
+                {"form": "китапка", "tags": ["singular", "dative"]},
+                {"form": "китапларга", "tags": ["plural", "dative"]},
+                {"form": "китапны", "tags": ["singular", "accusative"]},
+                {"form": "китапларны", "tags": ["plural", "accusative"]},
+                {"form": "китапта", "tags": ["singular", "locative"]},
+                {"form": "китапларда", "tags": ["plural", "locative"]},
+                {"form": "китаптан", "tags": ["singular", "ablative"]},
+                {"form": "китаплардан", "tags": ["plural", "ablative"]},
+                {
+                    "form": "китабым",
+                    "tags": ["possessive", "singular", "first-person"],
+                },
+                {
+                    "form": "китабыбыз",
+                    "tags": ["possessive", "plural", "first-person"],
+                },
+                {
+                    "form": "китабың",
+                    "tags": ["possessive", "singular", "second-person"],
+                },
+                {
+                    "form": "китабыгыз",
+                    "tags": ["possessive", "plural", "second-person"],
+                },
+                {
+                    "form": "китабы",
+                    "tags": ["possessive", "singular", "third-person"],
+                },
+                {
+                    "form": "китаплары",
+                    "tags": ["possessive", "plural", "third-person"],
+                },
+            ],
+        )
