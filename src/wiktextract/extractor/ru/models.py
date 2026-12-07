@@ -111,6 +111,15 @@ class Hyphenation(BaseModelWrap):
     raw_tags: list[str] = []
 
 
+class Descendant(BaseModelWrap):
+    lang_code: str = Field(default="", description="Wiktionary language code")
+    lang: str = Field(default="", description="Language name")
+    word: str = ""
+    tags: list[str] = []
+    raw_tags: list[str] = []
+    descendants: list["Descendant"] = []
+
+
 class WordEntry(BaseModelWrap):
     """
     WordEntry is a dictionary containing lexical information of a single word
@@ -161,3 +170,4 @@ class WordEntry(BaseModelWrap):
     proverbs: list[Linkage] = []
     literal_meaning: str = ""
     hyphenations: list[Hyphenation] = []
+    descendants: list[Descendant] = []
