@@ -586,6 +586,7 @@ TRANSLATION_TAGS: TagTranslations = {
     "южнокурдский": "Southern Kurdish",
     "кириллица": "Cyrillic",
     "глаголица": "Glagolitic",
+    "латиница": "Latin",
     "араб.": "Arabic",
     "письменный": "Written-Form",  # italic tag
     "устный": "colloquial",

@@ -13,6 +13,7 @@ from ...config import POSSubtitleData
 from ...page import clean_node
 from ...wxr_context import WiktextractContext
 from ...wxr_logging import logger
+from .descendant import extract_descendant_section
 from .etymology import extract_etymology
 from .gloss import extract_gloss, process_meaning_template
 from .inflection import (
@@ -273,6 +274,10 @@ def parse_section(
         )
     elif section_title == "рифмы":
         extract_rhyme_section(wxr, page_data[-1], level_node)
+    elif section_title in ["потомки", "прямые потомки"]:
+        extract_descendant_section(wxr, page_data[-1], level_node, [])
+    elif section_title == "заимствования":
+        extract_descendant_section(wxr, page_data[-1], level_node, ["borrowed"])
     elif section_title not in ["см. также", "смотреть также", "смотрите также"]:
         wxr.wtp.debug(
             f"Unprocessed section {section_title}",
