@@ -302,27 +302,15 @@ GRAMMATICAL_TAGS: TagTranslations = {
     # Template:гл pt 1 reg
     "particípio": "participle",
     "gerúndio": "gerund",
-    # https://github.com/tatuylonen/wiktextract/issues/1734
-    "исх.": "ablative",
-    "местно-временной падеж": "locative",
-    "дат.-н.": "dative",
-    "осн.": "nominative",
-    "н.": "dative",
-    "вн.": "accusative",
-    "дт.": "dative",
-    "рз.": "partitive",
-    "ис.": "ablative",
-    "ор.": "instrumental",
-    "св.": "comiatives",
-    "принадлежность": "possessive",
-    "2 веж.": "second-person formal",
     "простое склонени": "",  # ignore
-    "1-е лицо ед. ч. (мой)": "first-person singular possessive",
-    "2-е лицо ед. ч. (твой)": "second-person singular possessive",
-    "3-е лицо ед. ч. (его)": "third-person singular possessive",
-    "1-е лицо мн. ч. (наш)": "first-person plural possessive",
-    "2-е лицо мн. ч. (ваш)": "second-person plural possessive",
-    "3-е лицо мн. ч. (их)": "third-person plural possessive",
+    "принадлежность": "possessive",
+    "1-е лицо ед. ч. (мой)": ["first-person", "possessive", "singular"],
+    "2-е лицо ед. ч. (твой)": ["second-person", "possessive", "singular"],
+    "3-е лицо ед. ч. (его)": ["third-person", "possessive", "singular"],
+    "1-е лицо мн. ч. (наш)": ["first-person", "possessive", "plural"],
+    "2-е лицо мн. ч. (ваш)": ["second-person", "possessive", "plural"],
+    "3-е лицо мн. ч. (их)": ["third-person", "possessive", "plural"],
+    "2 веж.": ["second-person", "formal"],  # Kyrgyz
 }
 
 # Прочие сокращения
@@ -469,7 +457,21 @@ CASE_TAGS: TagTranslations = {
     # Template:сущ ru m ina 1c
     "местный падеж": "locative",
     "разделительный падеж": "partitive",
+    # https://github.com/tatuylonen/wiktextract/issues/1734
+    # Turkic declension tables: Шаблон:сущ tt, ba, kum, ky, uz, sah
+    "исх.": "ablative",  # исходный
+    "местно-временной падеж": "locative",  # Bashkir "М." link target
+    "дат.-н.": "dative",  # дательно-направительный, Kyrgyz
+    "осн.": "nominative",  # основной, Kumyk
+    # Yakut: Шаблон:сущ sah
+    "вн.": "accusative",
+    "дт.": "dative",
+    "рз.": "partitive",
+    "ис.": "ablative",
+    "ор.": "instrumental",
+    "св.": "comitative",
 }
+
 
 TENSE_TAGS: TagTranslations = {
     # Шаблон:Гл-блок
@@ -641,14 +643,20 @@ TAGS: TagTranslations = {
 }
 
 overlays: dict[str, TagTranslations] = {
-    name_to_code("Tatar"): turkic.TATAR,
-    name_to_code("Bashkir"): turkic.BASHKIR,
-    name_to_code("Kyrgyz"): turkic.KYRGYZ,
-    name_to_code("Khakas"): turkic.KHAKAS,
-    name_to_code("Altai"): turkic.ALTAI,
+    name_to_code(name): tt
+    for (name, tt) in {
+        "Tatar": turkic.TATAR,
+        "Bashkir": turkic.BASHKIR,
+        "Kyrgyz": turkic.KYRGYZ,
+        "Khakas": turkic.KHAKAS,
+        "Altai": turkic.ALTAI,
+        "Yakut": turkic.YAKUT,
+        "Kumyk": turkic.KUMYK,
+    }.items()
 }
 
 default_chain_map = ChainMap(TAGS)
+
 
 def translate_raw_tags(data: HasRawTags, lang_code: str | None = None) -> None:
     if lang_code is not None and lang_code in overlays:

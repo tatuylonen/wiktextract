@@ -122,7 +122,9 @@ def parse_html_forms_table(
                     word = word.strip()
                     if word not in ["", "—", wxr.wtp.title]:
                         form = Form(form=word, raw_tags=raw_tags)
-                        translate_raw_tags(form, lang_code=wxr.lang)
+                        translate_raw_tags(
+                            form, lang_code=wxr.lang or word_entry.lang_code
+                        )
                         word_entry.forms.append(form)
             col_index += colspan
 
@@ -230,7 +232,9 @@ def parse_wikitext_forms_table(
                         ):
                             use_tags.append(row_header.text)
                     form.raw_tags.extend(use_tags[::-1])
-                    translate_raw_tags(form, lang_code=wxr.lang)
+                    translate_raw_tags(
+                        form, lang_code=wxr.lang or word_entry.lang_code
+                    )
                     word_entry.forms.append(form)
             col_index += colspan
 
