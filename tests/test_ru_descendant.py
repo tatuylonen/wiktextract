@@ -110,6 +110,23 @@ class TestRuDescendant(TestCase):
             ],
         )
 
+    def test_character_references_in_label(self):
+        self.assertEqual(
+            self.get_descendants(
+                "warm",
+                "goh",
+                """=== Потомки ===
+*идиш:&#32;[[וואַרעם]]
+*английский:&#x20;[[warm]]
+*немецкий:&#X2C;&#x0a;[[warm]]""",
+            ),
+            [
+                {"lang": "идиш", "lang_code": "yi", "word": "וואַרעם"},
+                {"lang": "английский", "lang_code": "en", "word": "warm"},
+                {"lang": "немецкий", "lang_code": "de", "word": "warm"},
+            ],
+        )
+
     def test_borrowings_subsection_and_navframe(self):
         # https://ru.wiktionary.org/wiki/zanahoria
         self.assertEqual(

@@ -80,7 +80,9 @@ def extract_descendant_list_item(
     # "()" is left from links in parentheses, "†" marks dead languages
     lang = lang.replace("()", "").strip("→†,; ")
     # "*немецкий: устар. [[warm]]"
-    label = re.sub(r"\(\s*\)|&#\d+;", "", label).strip(" ,;")
+    label = re.sub(r"\(\s*\)|&#(?:\d+|[xX][0-9a-fA-F]+);", "", label).strip(
+        " ,;"
+    )
     if label != "" and len(descendants) > 0:
         descendants[0].raw_tags.insert(0, label)
     lang_code = state["lang_code"] or name_to_code(lang, "ru")
