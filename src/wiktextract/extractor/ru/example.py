@@ -1,11 +1,56 @@
-from wikitextprocessor import NodeKind, TemplateNode
+from wikitextprocessor import LevelNode, NodeKind, TemplateNode
 
 from ...page import clean_node
 from ...wxr_context import WiktextractContext
 from ..share import calculate_bold_offsets
-from .models import Example, Sense
+from .models import Example, Sense, WordEntry
 
 EXAMPLE_TEMPLATES = frozenset(["пример", "english surname example"])
+
+
+def extract_usage_example_section(
+    wxr: WiktextractContext, word_entry: WordEntry, level_node: LevelNode
+) -> None:
+    # "Примеры использования" section, used on Esperanto pages
+    # https://ru.wiktionary.org/wiki/apud
+    examples = []
+    list_items = [
+        list_item
+        for list_node in level_node.find_child_recursively(NodeKind.LIST)
+        if list_node.sarg.endswith("*")
+        for list_item in list_node.find_child(NodeKind.LIST_ITEM)
+    ]
+    for list_item in list_items:
+        text = clean_node(
+            wxr,
+            word_entry,
+            list(list_item.invert_find_child(NodeKind.LIST, True)),
+        )
+        if text == "":
+            continue
+        example = Example(text=text)
+        # "apud vi (около вас)": translation is in the last parentheses
+        if text.endswith(")"):
+            depth = 0
+            for index in range(len(text) - 1, -1, -1):
+                if text[index] == ")":
+                    depth += 1
+                elif text[index] == "(":
+                    depth -= 1
+                    if depth == 0:
+                        if index > 0:
+                            example.text = text[:index].strip()
+                            example.translation = text[index + 1 : -1].strip()
+                        break
+        examples.append(example)
+
+    if len(examples) == 0:
+        return
+    # The examples are not linked to a sense
+    if len(word_entry.senses) == 1:
+        word_entry.senses[0].examples.extend(examples)
+    else:
+        word_entry.senses.append(Sense(tags=["no-gloss"], examples=examples))
 
 
 def process_example_template(
