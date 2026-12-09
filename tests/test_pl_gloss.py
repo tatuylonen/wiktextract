@@ -154,7 +154,7 @@ class TestPlGloss(TestCase):
         self.wxr.wtp.add_page(
             "Szablon:język chiński standardowy",
             10,
-            '<span class="lang-code primary-lang-code lang-code-zh" id="zh">[[:Kategoria:Język chiński standardowy|język chiński standardowy]]</span>',
+            '<span class="lang-code primary-lang-code lang-code-zh" id="zh">[[:Kategoria:Język chiński standardowy|język chiński standardowy]]</span>[[Kategoria:chiński standardowy (indeks)]]',
         )
         self.wxr.wtp.add_page(
             "Szablon:zob-ekwiw-pupr",
@@ -172,7 +172,7 @@ class TestPlGloss(TestCase):
             ),
             [
                 {
-                    "categories": ["Język chiński standardowy"],
+                    "categories": ["chiński standardowy (indeks)"],
                     "lang": "język chiński standardowy",
                     "lang_code": "zh",
                     "senses": [

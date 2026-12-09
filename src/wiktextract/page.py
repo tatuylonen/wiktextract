@@ -406,7 +406,7 @@ def clean_node(
         # Capture Category tags
         if not collect_links:
             for m in re.finditer(
-                rf"(?is)\[\[:?\s*{category_names_pattern}\s*:([^]|]+)",
+                rf"(?is)\[\[?\s*{category_names_pattern}\s*:([^]|]+)",
                 v,
             ):
                 cat = clean_value(wxr, m.group(1))
@@ -503,38 +503,45 @@ def extract_links_from_node(
     if not isinstance(nodes, list):
         nodes = [nodes]
     for node in nodes:
-        # print(f"{node=}")
         if isinstance(node, str) and node.strip():
             for m in re.finditer(
-                r"(?is)\[\[:?(\s*([^][|:]+):)?\s*([^]|]+)(\|([^]|]+))?\]\]",
-                #            1   2               3       4  5
+                r"(?is)\[\["
+                r"(?P<colon>:?)"  # disables namespace handling: ":Category",
+                                  # ":File"
+                r"(?P<namespace>\s*"
+                r"(?P<prefix>[^][|:]+)"
+                r":)?\s*"  # namespace ends
+                r"(?P<linktarget>[^]|]+)"
+                r"(\|(?P<linktext>[^]|]+))?"
+                r"\]\]",
                 node,
             ):
                 if (
                     m.group(2)
                     and category_ns_names is not None
-                    and m.group(2).strip() in category_ns_names
+                    and m.group("colon").strip() == ""
+                    and m.group("prefix").strip() in category_ns_names
                 ):
-                    cat = clean_value(wxr, m.group(3))
+                    cat = clean_value(wxr, m.group("linktarget"))
                     cat = re.sub(r"\s+", " ", cat).strip()
                     if not cat:
                         continue
                     cat_ret.add(cat)
-                elif not m.group(1):
-                    if m.group(5):
-                        ltext = clean_value(wxr, m.group(5))
-                        ltarget = clean_value(wxr, m.group(3))
-                    elif not m.group(3):
+                elif not m.group("namespace"):
+                    if m.group("linktext"):
+                        ltext = clean_value(wxr, m.group("linktext"))
+                        ltarget = clean_value(wxr, m.group("linktarget"))
+                    elif not m.group("linktarget"):
                         continue
                     else:
-                        txt = clean_value(wxr, m.group(3))
+                        txt = clean_value(wxr, m.group("linktarget"))
                         ltext = txt
                         ltarget = txt
                     ltarget = re.sub(r"\s+", " ", ltarget).strip()
                     ltext = re.sub(r"\s+", " ", ltext).strip()
-                    if not ltext and not ltarget:
+                    if not (ltext or ltarget):
                         continue
-                    if not ltext and ltarget:
+                    if ltarget and not ltext:
                         ltext = ltarget
                     ret.append((ltext, ltarget))
         if not isinstance(node, WikiNode):
