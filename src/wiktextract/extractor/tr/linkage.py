@@ -22,13 +22,12 @@ def extract_linkage_section(
         ]:
             sense = clean_node(wxr, None, node.template_parameters.get(1, ""))
         elif isinstance(node, WikiNode) and node.kind == NodeKind.LIST:
-            for list_node in level_node.find_child(NodeKind.LIST):
-                for list_item in list_node.find_child(NodeKind.LIST_ITEM):
-                    l_list.extend(
-                        extract_linkage_list_item(
-                            wxr, word_entry, list_item, tags, sense
-                        )
+            for list_item in node.find_child(NodeKind.LIST_ITEM):
+                l_list.extend(
+                    extract_linkage_list_item(
+                        wxr, word_entry, list_item, tags, sense
                     )
+                )
     for link_node in level_node.find_child(NodeKind.LINK):
         word = clean_node(wxr, None, link_node)
         if word != "":
