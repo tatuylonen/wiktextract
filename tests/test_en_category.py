@@ -3,6 +3,7 @@ from unittest import TestCase
 from wikitextprocessor import Wtp
 
 from wiktextract.config import WiktionaryConfig
+from wiktextract.extractor.en.page import parse_page
 from wiktextract.thesaurus import close_thesaurus_db
 from wiktextract.wxr_context import WiktextractContext
 
@@ -39,7 +40,6 @@ class TestEnCategory(TestCase):
 
     def test_category_links_from_C_template(self):
         # GH issue #577
-        from wiktextract.extractor.en.page import parse_page
 
         self.wxr.wtp.add_page(
             "Template:C",
@@ -58,7 +58,6 @@ class TestEnCategory(TestCase):
         self.assertEqual(page_data[0]["categories"], ["en:Beetles", "en:Games"])
 
     def test_category_above_etymology_section(self):
-        from wiktextract.extractor.en.page import parse_page
 
         self.wxr.config.capture_language_codes = None
         self.wxr.wtp.add_page(
@@ -82,3 +81,22 @@ Verbal noun of شَغَّلَ.
             "Arabic terms belonging to the root ش غ ل",
             page_data[0]["categories"],
         )
+    def test_category_links_with_colons_are_links_not_categories(self):
+        from wiktextract.extractor.en.page import parse_page
+
+        self.wxr.wtp.add_page(
+            "Template:colon",
+            10,
+            "[[Category:foo|BAR]][[:Category:bar|BAR]]",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "foobar",
+            """==English==
+===Noun===
+# A rendering of FUBAR in programming unit-tests...
+
+{{colon}}""",
+        )
+        self.assertEqual(page_data[0]["categories"], ["foo"])
+

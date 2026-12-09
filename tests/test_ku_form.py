@@ -203,8 +203,8 @@ class TestKuForm(TestCase):
 |colspan="2"|<span style="color:green">min </span> <b>ne</b>got
 |}
 == Binêre ==
-* [[:Kategorî:Tewandin:lêkerên hevedudanî yên kurmancî li gel "gotin"|Tewandin:lêkerên '''hevedudanî''' yên kurmancî li gel "'''gotin'''"]]
-* [[:Kategorî:Tewandin:lêkerên pêkhatî yên kurmancî li gel "gotin"|Tewandin:lêkerên '''pêkhatî''' yên kurmancî li gel "'''gotin'''"]][[Kategorî:Tewandin:lêker (kurmancî)]][[Kategorî:Tewandin:lêkerên xwerû (kurmancî)]]
+* [[Kategorî:Tewandin:lêkerên hevedudanî yên kurmancî li gel "gotin"|Tewandin:lêkerên '''hevedudanî''' yên kurmancî li gel "'''gotin'''"]]
+* [[Kategorî:Tewandin:lêkerên pêkhatî yên kurmancî li gel "gotin"|Tewandin:lêkerên '''pêkhatî''' yên kurmancî li gel "'''gotin'''"]][[Kategorî:Tewandin:lêker (kurmancî)]][[Kategorî:Tewandin:lêkerên xwerû (kurmancî)]]
 [[Kategorî:Tewandin:lêkerên gerguhêz (kurmancî)]]
 [[Kategorî:Tewandin:lêkerên xwerû yên gerguhêz (kurmancî)]]""",
         )

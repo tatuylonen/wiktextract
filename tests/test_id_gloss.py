@@ -176,7 +176,7 @@ class TestIdGloss(TestCase):
                 {
                     "glosses": ["sebagai; seperti (untuk membandingkan):"],
                     "tags": ["Classical", "archaic"],
-                    "categories": ["id:Istilah klasik", "id:Istilah arkais"],
+                    "categories": ["id:Istilah klasik"],
                 }
             ],
         )
