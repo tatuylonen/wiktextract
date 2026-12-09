@@ -1215,7 +1215,7 @@ def to_math(text: str) -> str:
                 break
         for m in re.finditer(
             r"\s+|"
-            r"\\frac\s*(\\[a-zA-Z]+|\\.|.)\s*"
+            r"\\(?:frac|binom)\s*(\\[a-zA-Z]+|\\.|.)\s*"
             r"(\\dot\\(bigvee|cup|cap|lor|vee)|"
             r"\\not\\(subset|supset|subseteq|supseteq|in|ni|"
             r"preceq|succeq|vartrianglelefteq|"
