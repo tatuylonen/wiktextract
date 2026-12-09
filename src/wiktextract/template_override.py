@@ -21,9 +21,11 @@ template_override_fns = {}
 def reg(template_name: str) -> Callable[[Callable], Callable]:
     """Decorator that takes its input key and the template it decorates,
     and adds them to the template_override_fns dictionary"""
+
     def middle(func: Callable) -> Callable:
         template_override_fns[template_name] = func
         return func
+
     return middle
 
 
@@ -32,9 +34,8 @@ def egy_glyph(args: Sequence[str]) -> str:
     """Intercept {{egy-glyph}}, which causes problems by creating
     tables and inserting agnostic images that can't be easily parsed
     as text data."""
-    print(f"{args=}")
     ret = "EGY-GLYPH-ERROR"
-    if "=" not in args[1]:
+    if len(args) > 1 and "=" not in args[1]:
         ret = args[1]
     for arg in args[1:]:
         if "quad=" in arg:
@@ -42,11 +43,12 @@ def egy_glyph(args: Sequence[str]) -> str:
             ret = ret.replace("<br>", ":")
     return "«" + ret + "»"
 
+
 @reg("egy-glyph-img")
 def egy_glyph_img(args: Sequence[str]) -> str:
     """Intercept {{egy-glyph-img}}, which is turned into an inline
     image that is generally useless to our parser and replaces it
     with its egyptological code."""
-    if "=" not in args[1]:
+    if len(args) > 1 and "=" not in args[1]:
         return "«" + args[1] + "»"
     return "EGY-GLYPH-IMAGE-ERROR"
