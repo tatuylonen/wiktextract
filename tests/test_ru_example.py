@@ -116,3 +116,79 @@ class TestRUExample(unittest.TestCase):
             sense.examples[0].ref,
             "А. С. Пушкин, «Записные книжки», 1815-1836 гг. [НКРЯ]",
         )
+
+    def test_usage_examples_section_one_sense(self):
+        # https://ru.wiktionary.org/wiki/apud
+        from wiktextract.extractor.ru.page import parse_page
+
+        self.wxr.config.capture_language_codes = None
+        self.wxr.wtp.add_page("Шаблон:-eo-", 10, "Эсперанто")
+        page_data = parse_page(
+            self.wxr,
+            "apud",
+            """= {{-eo-}} =
+=== Семантические свойства ===
+==== Значение ====
+# около, возле
+
+=== Примеры использования ===
+* apud vi (около вас)
+* [[apud]] [[la]] [[rivero]] (у [[река|реки]])
+* en certaj okazoj (в некоторых (или определённых) случаях)
+* „Wuffi, komm zu Herrchen!“""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["около, возле"],
+                    "examples": [
+                        {"text": "apud vi", "translation": "около вас"},
+                        {"text": "apud la rivero", "translation": "у реки"},
+                        {
+                            "text": "en certaj okazoj",
+                            "translation": "в некоторых (или определённых) "
+                            "случаях",
+                        },
+                        {"text": "„Wuffi, komm zu Herrchen!“"},
+                    ],
+                }
+            ],
+        )
+
+    def test_usage_examples_section_many_senses(self):
+        # https://ru.wiktionary.org/wiki/ĉe
+        from wiktextract.extractor.ru.page import parse_page
+
+        self.wxr.config.capture_language_codes = None
+        self.wxr.wtp.add_page("Шаблон:-eo-", 10, "Эсперанто")
+        page_data = parse_page(
+            self.wxr,
+            "ĉe",
+            """= {{-eo-}} =
+=== Семантические свойства ===
+==== Значение ====
+# у, возле
+# при
+
+=== Примеры использования ===
+* ŝi sidas ĉe la fenestro (она сидит у окна)
+# не пример
+#: не пример""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {"glosses": ["у, возле"]},
+                {"glosses": ["при"]},
+                {
+                    "tags": ["no-gloss"],
+                    "examples": [
+                        {
+                            "text": "ŝi sidas ĉe la fenestro",
+                            "translation": "она сидит у окна",
+                        }
+                    ],
+                },
+            ],
+        )
