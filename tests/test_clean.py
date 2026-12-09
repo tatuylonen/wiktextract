@@ -301,6 +301,16 @@ class CleanTests(unittest.TestCase):
         v = clean_value(self.wxr, v)
         self.assertEqual(v, "α/β")
 
+    def test_cv_math_binom(self):
+        v = r"<math>\binom{n}{k}</math>"
+        v = clean_value(self.wxr, v)
+        self.assertEqual(v, "binom(n, k)")
+
+    def test_cv_math_binom_symbols(self):
+        v = r"<math>\binom\alpha\beta</math>"
+        v = clean_value(self.wxr, v)
+        self.assertEqual(v, "binom(α, β)")
+
     def test_cv_math5(self):
         v = r"<math>{\mathfrak A} - {\mathbb B} \cup {\mathcal K}</math>"
         v = clean_value(self.wxr, v)
