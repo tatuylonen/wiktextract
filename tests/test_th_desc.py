@@ -48,11 +48,11 @@ class TestThDesc(unittest.TestCase):
                     "sense": "Shan",
                 },
                 {
-                    "lang": "โปรตุเกส",
+                    "lang": "ภาษาโปรตุเกส",
                     "lang_code": "pt",
                     "word": "Sciam",
                     "descendants": [
-                        {"lang": "อังกฤษ", "lang_code": "en", "word": "Siam"}
+                        {"lang": "ภาษาอังกฤษ", "lang_code": "en", "word": "Siam"}
                     ],
                 },
             ],
@@ -107,7 +107,7 @@ class TestThDesc(unittest.TestCase):
             data[0]["descendants"],
             [
                 {
-                    "lang": "เบลารุส",
+                    "lang": "ภาษาเบลารุส",
                     "lang_code": "be",
                     "roman": "อินแตรʺแยร",
                     "word": "інтэр'е́р",
