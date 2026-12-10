@@ -152,7 +152,15 @@ def extract_note_section(
     has_list = False
     for list_item in level_node.find_child_recursively(NodeKind.LIST_ITEM):
         has_list = True
-        note = clean_node(wxr, word_entry, list_item.children)
+        note = clean_node(
+            wxr,
+            word_entry,
+            list(
+                list_item.invert_find_child(
+                    NodeKind.LIST, include_empty_str=True
+                )
+            ),
+        )
         if note != "":
             word_entry.notes.append(note)
     if not has_list:
