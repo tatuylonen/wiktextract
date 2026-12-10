@@ -229,6 +229,8 @@ def extract_linkage_list_item(
             isinstance(node, WikiNode) and node.kind == NodeKind.LINK
         ) or isinstance(node, str):
             word = clean_node(wxr, None, node)
+            if isinstance(node, str):
+                word = word.strip(", ")  # comma between words
             if word != "":
                 if linkage_type != "":
                     l_data = Linkage(
