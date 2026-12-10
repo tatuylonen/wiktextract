@@ -215,6 +215,37 @@ class TestJaTransaltion(TestCase):
             ],
         )
 
+    def test_nested_list_item_extracted_once(self):
+        # https://ja.wiktionary.org/wiki/みる
+        self.wxr.wtp.start_page("みる")
+        self.wxr.wtp.add_page("テンプレート:T", 10, "セルビア・クロアチア語")
+        data = WordEntry(word="みる", lang="日本語", lang_code="ja", pos="verb")
+        root = self.wxr.wtp.parse("""*{{T|sh}}: {{t|sh|vȉdjeti}}
+**クロアチア: {{t|sh|vidjeti}}
+***[[チャ方言]]:
+****[[ヴルガダ方言]]: {{t|sh|vìti}}""")
+        extract_translation_section(self.wxr, data, root)
+        self.assertEqual(
+            [t.model_dump(exclude_defaults=True) for t in data.translations],
+            [
+                {
+                    "lang": "セルビア・クロアチア語",
+                    "lang_code": "sh",
+                    "word": "vȉdjeti",
+                },
+                {
+                    "lang": "セルビア・クロアチア語",
+                    "lang_code": "sh",
+                    "word": "vidjeti",
+                },
+                {
+                    "lang": "セルビア・クロアチア語",
+                    "lang_code": "sh",
+                    "word": "vìti",
+                },
+            ],
+        )
+
     def test_zh_ts(self):
         self.wxr.wtp.start_page("豆乳")
         self.wxr.wtp.add_page("テンプレート:T", 10, "中国語")
