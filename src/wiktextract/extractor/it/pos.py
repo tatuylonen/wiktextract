@@ -98,6 +98,7 @@ def extract_gloss_list_item(
     sense = (
         Sense() if parent_sense is None else parent_sense.model_copy(deep=True)
     )
+    sense.examples.clear()
     for node in list_item.children:
         if isinstance(node, TemplateNode):
             t_str = clean_node(wxr, sense, node)

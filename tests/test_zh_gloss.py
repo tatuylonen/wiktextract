@@ -811,3 +811,24 @@ class TestZhGloss(TestCase):
                 }
             ],
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        page_data = parse_page(
+            self.wxr,
+            "apple",
+            """==英語==
+===名詞===
+# [[蘋果]]
+#: ''an apple a day''
+## [[蘋果樹]]""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["蘋果"],
+                    "examples": [{"text": "an apple a day"}],
+                },
+                {"glosses": ["蘋果", "蘋果樹"]},
+            ],
+        )

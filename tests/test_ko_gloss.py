@@ -266,3 +266,24 @@ class TestKoGloss(TestCase):
         )
         self.assertEqual(data[0]["tags"], ["suru"])
         self.assertEqual(data[0]["categories"], ["일본어 기본형"])
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        data = parse_page(
+            self.wxr,
+            "사과",
+            """== 한국어 ==
+=== 명사 ===
+# [[사과나무]]의 열매.
+#: ''사과를 먹다.''
+## [[사과나무]].""",
+        )
+        self.assertEqual(
+            data[0]["senses"],
+            [
+                {
+                    "glosses": ["사과나무의 열매."],
+                    "examples": [{"text": "사과를 먹다."}],
+                },
+                {"glosses": ["사과나무의 열매.", "사과나무."]},
+            ],
+        )

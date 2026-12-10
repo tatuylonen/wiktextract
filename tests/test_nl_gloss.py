@@ -490,3 +490,24 @@ class TestNlGloss(TestCase):
         self.assertEqual(
             data[0]["forms"], [{"form": "бо́бр", "tags": ["canonical"]}]
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        data = parse_page(
+            self.wxr,
+            "appel",
+            """==Nederlands==
+====Zelfstandig naamwoord====
+# [[vrucht]] van de appelboom
+{{bijv-1|Ik eet een appel.}}
+## [[appelboom]]""",
+        )
+        self.assertEqual(
+            data[0]["senses"],
+            [
+                {
+                    "glosses": ["vrucht van de appelboom"],
+                    "examples": [{"text": "Ik eet een appel."}],
+                },
+                {"glosses": ["vrucht van de appelboom", "appelboom"]},
+            ],
+        )

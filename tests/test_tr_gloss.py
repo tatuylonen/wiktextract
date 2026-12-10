@@ -651,3 +651,24 @@ Nerede olursanız olun, sağlam ve tahkim edilmiş kaleler içinde bulunsanız b
                 {"form": "aberránten", "tags": ["transliteration"]},
             ],
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        page_data = parse_page(
+            self.wxr,
+            "elma",
+            """==Türkçe==
+===Ad===
+# [[elma ağacı]]nın meyvesi
+#: ''Elma yedim.''
+## [[elma ağacı]]""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["elma ağacının meyvesi"],
+                    "examples": [{"text": "Elma yedim."}],
+                },
+                {"glosses": ["elma ağacının meyvesi", "elma ağacı"]},
+            ],
+        )

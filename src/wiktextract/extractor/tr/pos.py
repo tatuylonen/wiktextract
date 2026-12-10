@@ -110,6 +110,7 @@ def extract_gloss_list_item(
         if parent_sense is not None
         else Sense()
     )
+    sense.examples.clear()
     gloss_nodes = []
     for node in list_item.children:
         if isinstance(node, TemplateNode) and node.template_name in [

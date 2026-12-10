@@ -248,3 +248,25 @@ class TestKuGloss(TestCase):
 * [[keç]] + [[ap]]""",
         )
         self.assertEqual(data[0]["etymology_texts"], ["keç + ap"])
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        self.wxr.wtp.add_page("Şablon:ziman", 10, "Kurmancî")
+        page_data = parse_page(
+            self.wxr,
+            "sêv",
+            """== {{ziman|ku}} ==
+=== Navdêr ===
+# [[fêkî]]yek
+#: ''Ez sêvekê dixwim.''
+## [[dar]]a sêvê""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["fêkîyek"],
+                    "examples": [{"text": "Ez sêvekê dixwim."}],
+                },
+                {"glosses": ["fêkîyek", "dara sêvê"]},
+            ],
+        )

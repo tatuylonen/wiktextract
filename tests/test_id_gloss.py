@@ -220,3 +220,24 @@ class TestIdGloss(TestCase):
                 }
             ],
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        page_data = parse_page(
+            self.wxr,
+            "apel",
+            """==bahasa Indonesia==
+===Nomina===
+# buah [[apel]]
+#: ''Saya makan apel.''
+## [[pohon]] apel""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["buah apel"],
+                    "examples": [{"text": "Saya makan apel."}],
+                },
+                {"glosses": ["buah apel", "pohon apel"]},
+            ],
+        )
