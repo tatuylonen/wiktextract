@@ -36,7 +36,9 @@ def process_note_list_item(
 ) -> Optional[Note]:
     sense_index = ""
     note_nodes = []
-    for node in list_item.children:
+    for node in list_item.invert_find_child(
+        NodeKind.LIST, include_empty_str=True
+    ):
         if isinstance(node, str):
             m = re.search(r"\([\d\s,-.]+\)", node)
             if m is not None:
