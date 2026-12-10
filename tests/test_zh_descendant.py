@@ -402,3 +402,28 @@ etymology
                 },
             ],
         )
+
+    def test_lists_split_by_column_templates(self):
+        self.wxr.wtp.start_page("你好")
+        self.wxr.wtp.add_page(
+            "Template:desc",
+            10,
+            """{{#switch:{{{1}}}
+| za = 壯語: <span class="Latn" lang="za">[[mwngz ndei#壯語|-{mwngz ndei}-]]</span>
+| ja = 日語: <span class="Jpan" lang="ja">[[你好#日語|-{你好}-]]</span>
+}}""",
+        )
+        root = self.wxr.wtp.parse(
+            """{{top2}}
+* {{desc|za|mwngz ndei}}
+{{mid2}}
+* {{desc|ja|你好}}
+{{bottom}}"""
+        )
+        page_data = [
+            WordEntry(word="你好", lang_code="zh", lang="漢語", pos="intj")
+        ]
+        extract_descendant_section(self.wxr, root, page_data)
+        self.assertEqual(
+            [d.word for d in page_data[0].descendants], ["mwngz ndei", "你好"]
+        )
