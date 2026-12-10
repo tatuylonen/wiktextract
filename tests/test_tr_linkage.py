@@ -127,3 +127,33 @@ class TestTrLinkage(TestCase):
         self.assertEqual(
             page_data[0]["related"], [{"tags": ["abbreviation"], "word": "BK"}]
         )
+
+    def test_multiple_sense_lists(self):
+        self.wxr.wtp.add_page(
+            "Şablon:b",
+            10,
+            '<span class="Latn" lang="fi">[[{{{2}}}#Fince|{{{2}}}]]</span>',
+        )
+        page_data = parse_page(
+            self.wxr,
+            "työntää",
+            """==Fince==
+===Eylem===
+# [[itmek]]
+====Türetilmiş kavramlar====
+{{üst|adlar}}
+* {{b|fi|työntäjä}}
+* {{b|fi|työntö}}
+{{alt}}
+{{üst|eylemler}}
+* {{b|fi|työntyä}}
+{{alt}}""",
+        )
+        self.assertEqual(
+            page_data[0]["derived"],
+            [
+                {"word": "työntäjä", "sense": "adlar"},
+                {"word": "työntö", "sense": "adlar"},
+                {"word": "työntyä", "sense": "eylemler"},
+            ],
+        )
