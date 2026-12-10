@@ -118,14 +118,13 @@ def process_pron_list_item(
                     translate_raw_tags(sound)
                     sounds_list.append(sound)
 
-    for nest_list_item in list_item_node.find_child_recursively(
-        NodeKind.LIST_ITEM
-    ):
-        sounds_list.extend(
-            process_pron_list_item(
-                wxr, nest_list_item, current_raw_tags, lang_code
+    for nest_list in list_item_node.find_child(NodeKind.LIST):
+        for nest_list_item in nest_list.find_child(NodeKind.LIST_ITEM):
+            sounds_list.extend(
+                process_pron_list_item(
+                    wxr, nest_list_item, current_raw_tags, lang_code
+                )
             )
-        )
 
     return sounds_list
 
