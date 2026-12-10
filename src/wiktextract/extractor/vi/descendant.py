@@ -20,11 +20,10 @@ def extract_descendant_section(
     desc_list = []
     for node in level_node.children:
         if isinstance(node, WikiNode) and node.kind == NodeKind.LIST:
-            for list_node in level_node.find_child(NodeKind.LIST):
-                for list_item in list_node.find_child(NodeKind.LIST_ITEM):
-                    desc_list.extend(
-                        extract_desc_list_item(wxr, list_item, [], [])[0]
-                    )
+            for list_item in node.find_child(NodeKind.LIST_ITEM):
+                desc_list.extend(
+                    extract_desc_list_item(wxr, list_item, [], [])[0]
+                )
         elif (
             isinstance(node, TemplateNode)
             and node.template_name.lower() == "cjkv"
