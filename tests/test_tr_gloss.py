@@ -672,3 +672,50 @@ Nerede olursanız olun, sağlam ve tahkim edilmiş kaleler içinde bulunsanız b
                 {"glosses": ["elma ağacının meyvesi", "elma ağacı"]},
             ],
         )
+
+    def test_note_section_plain_text(self):
+        page_data = parse_page(
+            self.wxr,
+            "vulva",
+            """==Türkçe==
+===Ad===
+# [[kadın]] [[cinsel]] organlarının [[dış]] [[kısım|kısmı]]
+
+====Açıklamalar====
+Dışarıdan görülebilen büyük ve küçük dudaklar, [[klitoris]], [[vajina]] girişi, [[idrar deliği]] gibi yapıların tümünü kapsar""",
+        )
+        self.assertEqual(
+            page_data[0]["notes"],
+            [
+                "Dışarıdan görülebilen büyük ve küçük dudaklar, klitoris, "
+                "vajina girişi, idrar deliği gibi yapıların tümünü kapsar"
+            ],
+        )
+
+    def test_note_section_only_table_template(self):
+        self.wxr.wtp.add_page(
+            "Şablon:de-ön ad-tablo",
+            10,
+            """<div class="NavFrame">
+<div class="NavHead">schlecht ön adının çekimi</div>
+<div class="NavContent">
+{|
+|-
+! tekil
+|-
+| schlechter
+|}
+</div></div>""",
+        )
+        for section in [
+            "{{de-ön ad-tablo}}",
+            "{{de-ön ad-tablo}}\nveya\n{{de-ön ad-tablo}}",
+        ]:
+            with self.subTest(section=section):
+                page_data = parse_page(
+                    self.wxr,
+                    "schlecht",
+                    "==Almanca==\n===Ön ad===\n# [[kötü]]\n\n"
+                    "====Açıklamalar====\n" + section,
+                )
+                self.assertNotIn("notes", page_data[0])

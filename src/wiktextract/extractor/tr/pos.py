@@ -7,6 +7,7 @@ from wikitextprocessor import (
     TemplateNode,
     WikiNode,
 )
+from wikitextprocessor.parser import LEVEL_KIND_FLAGS
 
 from ...page import clean_node
 from ...wxr_context import WiktextractContext
@@ -344,8 +345,43 @@ def extract_sahiplik_template(
 def extract_note_section(
     wxr: WiktextractContext, word_entry: WordEntry, level_node: LevelNode
 ) -> None:
+    has_list = False
     for list_node in level_node.find_child(NodeKind.LIST):
+        has_list = True
         for list_item in list_node.find_child(NodeKind.LIST_ITEM):
             note = clean_node(wxr, None, list_item.children)
             if note != "":
                 word_entry.notes.append(note)
+    if not has_list:
+        nodes = list(
+            level_node.invert_find_child(
+                LEVEL_KIND_FLAGS, include_empty_str=True
+            )
+        )
+        # many pages put an inflection table template here, on a line of
+        # its own: the section then holds no note text
+        if any(
+            isinstance(node, TemplateNode) and is_on_own_line(nodes, index)
+            for index, node in enumerate(nodes)
+        ):
+            return
+        note = clean_node(wxr, None, nodes)
+        if note != "":
+            word_entry.notes.append(note)
+
+
+def is_on_own_line(nodes: list, index: int) -> bool:
+    # only line breaks, spaces or the section's start or end are next to it
+    for neighbours, is_line_edge in (
+        (reversed(nodes[:index]), str.endswith),
+        (nodes[index + 1 :], str.startswith),
+    ):
+        for node in neighbours:
+            if not isinstance(node, str):
+                return False
+            text = node.strip(" \t")
+            if text != "":
+                if not is_line_edge(text, "\n"):
+                    return False
+                break
+    return True
