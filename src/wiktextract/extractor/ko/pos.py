@@ -96,6 +96,7 @@ def extract_gloss_list_item(
 ) -> None:
     gloss_nodes = []
     sense = parent_sense.model_copy(deep=True)
+    sense.examples.clear()
     for node in list_item.children:
         if isinstance(node, WikiNode) and node.kind == NodeKind.LIST:
             gloss_text = clean_node(wxr, sense, gloss_nodes)

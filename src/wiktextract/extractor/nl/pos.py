@@ -202,6 +202,7 @@ def extract_gloss_list_item(
         sense = Sense()
     else:
         sense = parent_sense.model_copy(deep=True)
+        sense.examples.clear()
 
     gloss_nodes = []
     for child in list_item.children:

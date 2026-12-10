@@ -537,3 +537,29 @@ class TestThGloss(TestCase):
             ],
         )
         self.assertEqual(data[0]["tags"], ["-tari"])
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        self.wxr.wtp.add_page(
+            "แม่แบบ:ux",
+            10,
+            """<span class="Thai e-example" lang="th"><i class="Thai e-example" lang="th">ฉันกินแอปเปิล</i></span>""",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "แอปเปิล",
+            """== ภาษาไทย ==
+=== คำนาม ===
+# [[ผลไม้]]ชนิดหนึ่ง
+#: {{ux|th|ฉันกินแอปเปิล}}
+## [[ต้น]]แอปเปิล""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["ผลไม้ชนิดหนึ่ง"],
+                    "examples": [{"text": "ฉันกินแอปเปิล"}],
+                },
+                {"glosses": ["ผลไม้ชนิดหนึ่ง", "ต้นแอปเปิล"]},
+            ],
+        )

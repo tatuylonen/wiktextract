@@ -223,3 +223,25 @@ class TestItGloss(TestCase):
                 }
             ],
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        self.wxr.wtp.add_page("Template:-it-", 10, "Italiano")
+        data = parse_page(
+            self.wxr,
+            "mela",
+            """== {{-it-}} ==
+===Sostantivo===
+# frutto del [[melo]]
+#* ''Ho mangiato una mela.''
+## [[melo]]""",
+        )
+        self.assertEqual(
+            data[0]["senses"],
+            [
+                {
+                    "glosses": ["frutto del melo"],
+                    "examples": [{"text": "Ho mangiato una mela."}],
+                },
+                {"glosses": ["frutto del melo", "melo"]},
+            ],
+        )

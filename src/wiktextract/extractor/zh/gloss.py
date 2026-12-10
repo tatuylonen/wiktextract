@@ -56,6 +56,7 @@ def extract_gloss(
         gloss_nodes = []
         raw_tags = []
         gloss_data = parent_gloss_data.model_copy(deep=True)
+        gloss_data.examples.clear()
         for node in list_item_node.children:
             if isinstance(node, TemplateNode):
                 if node.template_name == "rfdef":

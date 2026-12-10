@@ -68,6 +68,7 @@ def extract_gloss_list_item(
         if parent_sense is not None
         else Sense()
     )
+    sense.examples.clear()
     gloss_nodes = []
     has_form_of_template = False
     for node in list_item.children:

@@ -216,3 +216,25 @@ class TestCsGloss(TestCase):
                 }
             ],
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        data = parse_page(
+            self.wxr,
+            "jablko",
+            """==čeština==
+=== podstatné jméno ===
+==== význam ====
+# plod [[jabloň|jabloně]]
+#* {{Příklad|cs|Snědl jsem jablko.}}
+## plod planě rostoucí jabloně""",
+        )
+        self.assertEqual(
+            data[0]["senses"],
+            [
+                {
+                    "glosses": ["plod jabloně"],
+                    "examples": [{"text": "Snědl jsem jablko."}],
+                },
+                {"glosses": ["plod jabloně", "plod planě rostoucí jabloně"]},
+            ],
+        )

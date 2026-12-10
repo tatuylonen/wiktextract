@@ -269,3 +269,24 @@ class TestMsGloss(TestCase):
                 "Makna kedua dipinjam daripada bahasa Inggeris engine.",
             ],
         )
+
+    def test_nested_gloss_not_copy_parent_examples(self):
+        page_data = parse_page(
+            self.wxr,
+            "epal",
+            """==Bahasa Melayu==
+===Kata nama===
+# sejenis [[buah]]
+#: ''Saya makan epal.''
+## [[pokok]] epal""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["sejenis buah"],
+                    "examples": [{"text": "Saya makan epal."}],
+                },
+                {"glosses": ["sejenis buah", "pokok epal"]},
+            ],
+        )
