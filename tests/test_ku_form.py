@@ -269,6 +269,56 @@ class TestKuForm(TestCase):
             ],
         )
 
+    def test_ku_tewandin_forms_not_shared(self):
+        # forms of a conjugation page are not kept between pages
+        self.wxr.wtp.add_page("Şablon:ziman", 10, "Kurmancî")
+        self.wxr.wtp.add_page(
+            "Şablon:ku-tewîn-lk",
+            10,
+            """{|
+| colspan="3"|Formên din:[[Wêne:1rightarrow.png|15px|link=]] [[Tewandin:kenîn|Tewandin:kenîn]]
+|}""",
+        )
+        self.wxr.wtp.add_page(
+            "Tewandin:kenîn",
+            106,
+            "{{ku-tewandin|kenîn|form=negerguhêz|niha=ken|borî=kenî}}",
+        )
+        self.wxr.wtp.add_page(
+            "Şablon:ku-tewandin",
+            10,
+            """{|
+|-
+!colspan="2" | Dema niha
+!colspan="2" | Dema borî
+|-
+|colspan="2"|ez dikenim
+|colspan="2"|ez kenîm
+|}""",
+        )
+        forms = [
+            {
+                "form": "ez dikenim",
+                "tags": ["present"],
+                "source": "Tewandin:kenîn",
+            },
+            {
+                "form": "ez kenîm",
+                "tags": ["past"],
+                "source": "Tewandin:kenîn",
+            },
+        ]
+        for _ in range(2):
+            page_data = parse_page(
+                self.wxr,
+                "kenîn",
+                """== {{ziman|ku}} ==
+=== Lêker ===
+{{ku-tewîn-lk|kenîn|form=negerguhêz|niha=ken|borî=kenî}}
+# [[ken]]""",
+            )
+            self.assertEqual(page_data[0]["forms"], forms)
+
     def test_ku_tewîn_rd(self):
         self.wxr.wtp.add_page("Şablon:ziman", 10, "Kurmancî")
         self.wxr.wtp.add_page(
