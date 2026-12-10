@@ -47,6 +47,8 @@ def extract_g_template(
     sense: str = "",
     raw_tags: list[str] = [],
 ) -> None:
+    # gender tags only belong to this template's word
+    raw_tags = raw_tags[:]
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(t_node), expand_all=True
     )

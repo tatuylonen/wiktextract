@@ -227,3 +227,36 @@ class TestKuLinkage(TestCase):
         self.assertEqual(
             page_data[0]["antonyms"], [{"word": "paqij"}, {"word": "temîz"}]
         )
+
+    def test_g_template_gender_only_for_its_word(self):
+        # https://ku.wiktionary.org/wiki/magistra
+        self.wxr.wtp.add_page("Şablon:ziman", 10, "Latînî")
+        self.wxr.wtp.add_page(
+            "Şablon:g",
+            10,
+            """<span class="Latn" lang="la">[[:{{{2}}}#Latînî|{{{2}}}]]</span>&nbsp;<span class="gender"><abbr title={{#switch:{{{z}}}|n=nêr|m=mê}}>{{{z}}}</abbr></span>""",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "magistra",
+            """== {{ziman|la}} ==
+=== Navdêr ===
+# [[mamosta]]
+==== Dijmane ====
+* {{g|la|discipulus|z=n|w=şagirt}}, {{g|la|discipula|z=m|w=şagirt}}""",
+        )
+        self.assertEqual(
+            page_data[0]["antonyms"],
+            [
+                {
+                    "word": "discipulus",
+                    "translation": "şagirt",
+                    "tags": ["masculine"],
+                },
+                {
+                    "word": "discipula",
+                    "translation": "şagirt",
+                    "tags": ["feminine"],
+                },
+            ],
+        )
