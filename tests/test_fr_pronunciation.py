@@ -242,6 +242,34 @@ class TestPronunciation(TestCase):
             ],
         )
 
+    def test_nested_list_item_extracted_once(self):
+        # https://fr.wiktionary.org/wiki/I
+        base_data = WordEntry(word="I", lang_code="en", lang="Anglais")
+        page_data = [base_data]
+        self.wxr.wtp.start_page("I")
+        root = self.wxr.wtp.parse(
+            """=== {{S|prononciation}} ===
+* '''Royaume-Uni'''
+** ''Received Pronunciation'' : {{phon|aɪ|en}}
+*** {{écouter|lang=en|Londres|äɪ|audio=En-uk-I.ogg}}"""
+        )
+        extract_pronunciation(self.wxr, page_data, root.children[0], base_data)
+        self.assertEqual(
+            [
+                sound.model_dump(exclude_defaults=True)
+                for sound in page_data[0].sounds
+            ],
+            [
+                {
+                    "ipa": "[äɪ]",
+                    "audio": "En-uk-I.ogg",
+                    "ogg_url": "https://commons.wikimedia.org/wiki/Special:FilePath/En-uk-I.ogg",
+                    "mp3_url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/70/En-uk-I.ogg/En-uk-I.ogg.mp3",
+                    "raw_tags": ["Royaume-Uni", "Londres"],
+                }
+            ],
+        )
+
     def test_homophones(self):
         self.wxr.wtp.add_page(
             "Modèle:S",
