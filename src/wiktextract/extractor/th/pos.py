@@ -282,8 +282,16 @@ def extract_usage_note_section(
     level_node: LevelNode,
 ) -> None:
     for list_node in level_node.find_child(NodeKind.LIST):
-        for list_item in list_node.find_child(NodeKind.LIST_ITEM):
-            note_str = clean_node(wxr, None, list_item.children)
+        for list_item in list_node.find_child_recursively(NodeKind.LIST_ITEM):
+            note_str = clean_node(
+                wxr,
+                None,
+                list(
+                    list_item.invert_find_child(
+                        NodeKind.LIST, include_empty_str=True
+                    )
+                ),
+            )
             if note_str != "":
                 word_entry.notes.append(note_str)
 
