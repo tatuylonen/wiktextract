@@ -129,9 +129,7 @@ def process_translation_list_item(
                 word_entry.translations.append(tr_data)
                 last_tr = tr_data
         elif isinstance(node, WikiNode) and node.kind == NodeKind.LIST:
-            for nested_list_item in node.find_child_recursively(
-                NodeKind.LIST_ITEM
-            ):
+            for nested_list_item in node.find_child(NodeKind.LIST_ITEM):
                 process_translation_list_item(
                     wxr,
                     word_entry,
