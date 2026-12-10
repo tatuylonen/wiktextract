@@ -119,12 +119,11 @@ def extract_example_list_item(
         )
         for ref_tag in list_item.find_html("ref"):
             list_item_text += " " + clean_node(wxr, None, ref_tag.children)
-        for next_list_item in list_item.find_child_recursively(
-            NodeKind.LIST_ITEM
-        ):
-            extract_example_list_item(
-                wxr, word_entry, sense, next_list_item, list_item_text
-            )
+        for next_list in list_item.find_child(NodeKind.LIST):
+            for next_list_item in next_list.find_child(NodeKind.LIST_ITEM):
+                extract_example_list_item(
+                    wxr, word_entry, sense, next_list_item, list_item_text
+                )
 
 
 def process_ux_template(

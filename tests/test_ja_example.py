@@ -197,3 +197,24 @@ class TestJaExample(TestCase):
                 },
             ],
         )
+
+    def test_ref_example_translation_lists(self):
+        self.wxr.wtp.start_page("man")
+        root = self.wxr.wtp.parse("""#* 1911年, Frances Hodgson Burnett, "The Secret Garden"
+#*:The Magic in this garden has made me stand up and know I am going to live to be a '''man'''.
+#*::この庭の魔法はぼくを立ち上がらせて、ぼくが大人の男になるまで生きることを教えてくれた。""")
+        sense = Sense()
+        extract_example_list_item(
+            self.wxr, None, sense, root.children[0].children[0]
+        )
+        self.assertEqual(
+            [e.model_dump(exclude_defaults=True) for e in sense.examples],
+            [
+                {
+                    "text": "The Magic in this garden has made me stand up and know I am going to live to be a man.",
+                    "bold_text_offsets": [(82, 85)],
+                    "translation": "この庭の魔法はぼくを立ち上がらせて、ぼくが大人の男になるまで生きることを教えてくれた。",
+                    "ref": '1911年, Frances Hodgson Burnett, "The Secret Garden"',
+                }
+            ],
+        )
