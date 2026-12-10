@@ -826,3 +826,34 @@ class TestPronunciation(TestCase):
         self.assertEqual(data[0]["sounds"][0]["audio"], "De-verrückt.ogg")
         self.assertEqual(data[0]["sounds"][0]["tags"], ["Berlin"])
         self.assertEqual(data[0]["categories"], ["有音頻鏈接的德語詞"])
+
+    def test_top_level_accent_template_not_shared(self):
+        # https://zh.wiktionary.org/wiki/Eisen
+        self.wxr.wtp.add_page("Template:a", 10, "(美國)")
+        self.wxr.wtp.add_page(
+            "Template:IPA",
+            10,
+            """[[Wiktionary:國際音標|國際音標]]<sup>([[Appendix:英語發音|幫助]])</sup>:&#32;<span class="IPA">{{{2}}}</span>""",
+        )
+        data = parse_page(
+            self.wxr,
+            "Eisen",
+            """==英语==
+===发音===
+{{a|en|US}} {{IPA|en|/ˈaɪ̯zɪn/}}
+===专有名词===
+# 姓氏""",
+        )
+        self.assertEqual(
+            data[0]["sounds"], [{"ipa": "/ˈaɪ̯zɪn/", "tags": ["US"]}]
+        )
+        data = parse_page(
+            self.wxr,
+            "hello",
+            """==英语==
+===发音===
+{{IPA|en|/hɛˈloʊ/}}
+===感叹词===
+# 你好""",
+        )
+        self.assertEqual(data[0]["sounds"], [{"ipa": "/hɛˈloʊ/"}])
