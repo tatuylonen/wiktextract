@@ -55,3 +55,30 @@ class TestPlNote(TestCase):
             ],
         )
         self.assertEqual(page_data[1].senses[0].notes, [])
+
+    def test_nested_list(self):
+        self.wxr.wtp.start_page("leve")
+        root = self.wxr.wtp.parse(""": co dosłownie znaczy:
+:: Tak, niech on żyje!
+:: Pewnie, że on będzie żył!""")
+        base_data = WordEntry(
+            word="leve", lang="język szwedzki", lang_code="sv", pos="verb"
+        )
+        page_data = [
+            WordEntry(
+                word="leve",
+                lang="język szwedzki",
+                lang_code="sv",
+                pos="verb",
+                senses=[Sense(sense_index="1.1")],
+            )
+        ]
+        extract_note_section(self.wxr, page_data, base_data, root)
+        self.assertEqual(
+            page_data[0].senses[0].notes,
+            [
+                "co dosłownie znaczy:",
+                "Tak, niech on żyje!",
+                "Pewnie, że on będzie żył!",
+            ],
+        )
