@@ -122,6 +122,76 @@ class TestDELinkages(unittest.TestCase):
             ],
         )
 
+    def test_label_applies_to_words_until_semicolon(self):
+        self.wxr.wtp.start_page("Haus")
+        self.wxr.wtp.add_page(
+            "Vorlage:ugs.", 10, "[[umgangssprachlich|''umgangssprachlich'']]"
+        )
+        root = self.wxr.wtp.parse("""==== Sinnverwandte Wörter ====
+:[2, 3] ''gehoben:'' [[Aufenthalt]], [[Behausung]], [[Wohnstätte]]; ''veraltet:'' [[Wohnstatt]]
+:[7] {{ugs.}}'':'' [[Kaninchenstall]], [[Kinderei]]""")
+        word_entry = WordEntry(word="Haus", lang_code="de", lang="Deutsch")
+        extract_linkages(
+            self.wxr, word_entry, root.children[0], "coordinate_terms"
+        )
+        self.assertEqual(
+            [
+                d.model_dump(exclude_defaults=True)
+                for d in word_entry.coordinate_terms
+            ],
+            [
+                {
+                    "word": "Aufenthalt",
+                    "sense_index": "2, 3",
+                    "tags": ["literary"],
+                },
+                {
+                    "word": "Behausung",
+                    "sense_index": "2, 3",
+                    "tags": ["literary"],
+                },
+                {
+                    "word": "Wohnstätte",
+                    "sense_index": "2, 3",
+                    "tags": ["literary"],
+                },
+                {
+                    "word": "Wohnstatt",
+                    "sense_index": "2, 3",
+                    "tags": ["archaic"],
+                },
+                {
+                    "word": "Kaninchenstall",
+                    "sense_index": "7",
+                    "tags": ["colloquial"],
+                },
+                {
+                    "word": "Kinderei",
+                    "sense_index": "7",
+                    "tags": ["colloquial"],
+                },
+            ],
+        )
+
+    def test_new_label_replaces_used_label(self):
+        self.wxr.wtp.start_page("die")
+        root = self.wxr.wtp.parse("""====Synonyme====
+:[1] ''literarisch:'' [[depart]], [[expire]], ''euphemistisch:'' [[pass away]]""")
+        word_entry = WordEntry(word="die", lang_code="en", lang="Englisch")
+        extract_linkages(self.wxr, word_entry, root.children[0], "synonyms")
+        self.assertEqual(
+            [d.model_dump(exclude_defaults=True) for d in word_entry.synonyms],
+            [
+                {"word": "depart", "sense_index": "1", "tags": ["literary"]},
+                {"word": "expire", "sense_index": "1", "tags": ["literary"]},
+                {
+                    "word": "pass away",
+                    "sense_index": "1",
+                    "raw_tags": ["euphemistisch"],
+                },
+            ],
+        )
+
     def test_link_in_italic_node(self):
         self.wxr.wtp.start_page("Abendland")
         root = self.wxr.wtp.parse("""====Redewendungen====

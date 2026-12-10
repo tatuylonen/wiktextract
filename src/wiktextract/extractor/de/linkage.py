@@ -29,7 +29,10 @@ def process_linkage_list_item(
     linkage_type: str,
 ) -> None:
     sense_idx = ""
+    # A label applies to all following words until ";" or the next label:
+    # https://de.wiktionary.org/wiki/Hilfe:Synonyme
     raw_tags = []
+    tags_used = False
     after_dash = False
     note_nodes = []
     for child in list_item_node.children:
@@ -38,7 +41,7 @@ def process_linkage_list_item(
         elif isinstance(child, str):
             if child.startswith("["):
                 sense_idx, _ = extract_sense_index(child)
-            elif "," in child or ";" in child:
+            elif ";" in child:
                 raw_tags.clear()
             if linkage_type == "expressions" and contains_dash(child):
                 after_dash = True
@@ -46,7 +49,12 @@ def process_linkage_list_item(
         elif isinstance(child, WikiNode) and child.kind == NodeKind.ITALIC:
             raw_tag = clean_node(wxr, None, child)
             if raw_tag.endswith(":"):
-                raw_tags.append(raw_tag.strip(": "))
+                raw_tag = raw_tag.strip(": ")
+                if raw_tag != "":
+                    if tags_used:
+                        raw_tags.clear()
+                        tags_used = False
+                    raw_tags.append(raw_tag)
             else:
                 for link_node in child.find_child(NodeKind.LINK):
                     link_text = clean_node(wxr, None, link_node)
@@ -58,12 +66,16 @@ def process_linkage_list_item(
                         )
                         translate_raw_tags(linkage)
                         linkage_list.append(linkage)
+                        tags_used = True
         elif isinstance(child, TemplateNode) and child.template_name.endswith(
             "."
         ):
             raw_tag = clean_node(wxr, None, child)
             raw_tag = raw_tag.strip(",: ")
             if raw_tag != "":
+                if tags_used:
+                    raw_tags.clear()
+                    tags_used = False
                 raw_tags.append(raw_tag)
         elif isinstance(child, WikiNode) and child.kind == NodeKind.LINK:
             word = clean_node(wxr, None, child)
@@ -75,6 +87,7 @@ def process_linkage_list_item(
                 )
                 translate_raw_tags(linkage)
                 linkage_list.append(linkage)
+                tags_used = True
 
     if len(note_nodes) > 0 and len(linkage_list) > 0:
         linkage_list[-1].note = clean_node(wxr, None, note_nodes).strip(
