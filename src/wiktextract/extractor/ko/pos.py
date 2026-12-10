@@ -7,6 +7,7 @@ from wikitextprocessor import (
     TemplateNode,
     WikiNode,
 )
+from wikitextprocessor.parser import LEVEL_KIND_FLAGS
 
 from ...page import clean_node
 from ...wxr_context import WiktextractContext
@@ -222,8 +223,22 @@ def extract_form_of_template(
 def extract_grammar_note_section(
     wxr: WiktextractContext, word_entry: WordEntry, level_node: LevelNode
 ) -> None:
+    has_list = False
     for list_item in level_node.find_child_recursively(NodeKind.LIST_ITEM):
+        has_list = True
         word_entry.note = clean_node(wxr, None, list_item.children)
+    if not has_list:
+        note = clean_node(
+            wxr,
+            None,
+            list(
+                level_node.invert_find_child(
+                    LEVEL_KIND_FLAGS, include_empty_str=True
+                )
+            ),
+        )
+        if note != "":
+            word_entry.note = note
 
 
 def extract_zh_mw_template(

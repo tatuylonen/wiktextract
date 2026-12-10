@@ -287,3 +287,19 @@ class TestKoGloss(TestCase):
                 {"glosses": ["사과나무의 열매.", "사과나무."]},
             ],
         )
+
+    def test_grammar_note_section_plain_text(self):
+        data = parse_page(
+            self.wxr,
+            "octopus",
+            """== 영어 ==
+=== 명사 ===
+# (연체동물) [[문어]].
+==== 어법 주의 사항 ====
+'octopi'를 'octopus'의 복수형으로 인정할 수 있는가는 사전에 따라 견해가 다르다.""",
+        )
+        self.assertEqual(
+            data[0]["note"],
+            "'octopi'를 'octopus'의 복수형으로 인정할 수 있는가는 사전에 "
+            "따라 견해가 다르다.",
+        )
