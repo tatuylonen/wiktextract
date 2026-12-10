@@ -18,13 +18,16 @@ from .tags import translate_raw_tags
 def extract_pronunciation_section(
     wxr: WiktextractContext, base_data: WordEntry, level_node: WikiNode
 ) -> None:
+    raw_tags = []
     for t_node in level_node.find_child(NodeKind.TEMPLATE):
         if t_node.template_name == "zh-forms":
             from .page import process_zh_forms
 
             process_zh_forms(wxr, base_data, t_node)
         else:
-            new_sounds, new_cats = process_pron_template(wxr, base_data, t_node)
+            new_sounds, new_cats = process_pron_template(
+                wxr, base_data, t_node, raw_tags
+            )
             base_data.sounds.extend(new_sounds)
             base_data.categories.extend(new_cats)
     for list_item_node in level_node.find_child_recursively(NodeKind.LIST_ITEM):
