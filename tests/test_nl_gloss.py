@@ -511,3 +511,26 @@ class TestNlGloss(TestCase):
                 {"glosses": ["vrucht van de appelboom", "appelboom"]},
             ],
         )
+
+    def test_nested_note_list(self):
+        data = parse_page(
+            self.wxr,
+            "jullie",
+            """==Nederlands==
+====Persoonlijk voornaamwoord====
+#[[tweede persoon]] [[meervoud]]
+=====Opmerkingen=====
+*''Jullie'' gebruiken we (in plaats van "[[u]]"):
+**in informele siuaties;
+**om onderlinge verbondenheid uit te drukken;
+**als de aangesprokene minder status heeft.""",
+        )
+        self.assertEqual(
+            data[0]["notes"],
+            [
+                'Jullie gebruiken we (in plaats van "u"):',
+                "in informele siuaties;",
+                "om onderlinge verbondenheid uit te drukken;",
+                "als de aangesprokene minder status heeft.",
+            ],
+        )

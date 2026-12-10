@@ -205,6 +205,14 @@ def extract_note_section(
     wxr: WiktextractContext, word_entry: WordEntry, level_node: LevelNode
 ) -> None:
     for list_item in level_node.find_child_recursively(NodeKind.LIST_ITEM):
-        note_str = clean_node(wxr, word_entry, list_item.children)
+        note_str = clean_node(
+            wxr,
+            word_entry,
+            list(
+                list_item.invert_find_child(
+                    NodeKind.LIST, include_empty_str=True
+                )
+            ),
+        )
         if len(note_str) > 0:
             word_entry.notes.append(note_str)
