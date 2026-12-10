@@ -157,3 +157,21 @@ class TestTrLinkage(TestCase):
                 {"word": "työntyä", "sense": "eylemler"},
             ],
         )
+
+    def test_türetilmiş_kavramlar_capital(self):
+        page_data = parse_page(
+            self.wxr,
+            "fena",
+            """==Türkçe==
+===Ön ad===
+# [[kötü]]
+====Türetilmiş Kavramlar====
+[[fena hâlde]], [[fena kalpli]]
+====Zıt kavramlar====
+* [[iyi]]""",
+        )
+        self.assertEqual(
+            page_data[0]["derived"],
+            [{"word": "fena hâlde"}, {"word": "fena kalpli"}],
+        )
+        self.assertEqual(page_data[0]["antonyms"], [{"word": "iyi"}])
