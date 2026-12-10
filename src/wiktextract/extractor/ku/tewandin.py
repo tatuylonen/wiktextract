@@ -16,11 +16,16 @@ def extract_tewandin_page(
     if page is None or page.body is None:
         return
     root = wxr.wtp.parse(page.body)
+    form_set = set()
     for t_node in root.find_child(NodeKind.TEMPLATE):
-        extract_tewandin_template(wxr, word_entry, t_node, title)
+        extract_tewandin_template(
+            wxr, word_entry, t_node, title, form_set=form_set
+        )
     for level_node in root.find_child(LEVEL_KIND_FLAGS):
         for t_node in level_node.find_child(NodeKind.TEMPLATE):
-            extract_tewandin_template(wxr, word_entry, t_node, title)
+            extract_tewandin_template(
+                wxr, word_entry, t_node, title, form_set=form_set
+            )
 
 
 def extract_tewandin_template(
