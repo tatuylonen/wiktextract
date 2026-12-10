@@ -201,3 +201,29 @@ class TestKuLinkage(TestCase):
                 },
             ],
         )
+
+    def test_comma_between_words(self):
+        # https://ku.wiktionary.org/wiki/pîs
+        self.wxr.wtp.add_page("Şablon:ziman", 10, "Kurmancî")
+        self.wxr.wtp.add_page(
+            "Şablon:g",
+            10,
+            """<span class="Latn" lang="ku">[[:{{{2}}}#Kurmancî|{{{2}}}]]</span>""",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "pîs",
+            """== {{ziman|ku}} ==
+=== Rengdêr ===
+# ne[[paqij]], [[herimî]], [[bênivêj]]
+==== Hevmane ====
+* {{g|ku|qirêj}}, {{g|ku|qirêjî}}
+==== Dijmane ====
+* [[paqij]], [[temîz]]""",
+        )
+        self.assertEqual(
+            page_data[0]["synonyms"], [{"word": "qirêj"}, {"word": "qirêjî"}]
+        )
+        self.assertEqual(
+            page_data[0]["antonyms"], [{"word": "paqij"}, {"word": "temîz"}]
+        )
