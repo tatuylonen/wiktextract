@@ -80,3 +80,41 @@ class TestMsTranslation(TestCase):
                 "Kata dengan terjemahan bahasa Hindi",
             ],
         )
+
+    def test_trans_see_redirect_and_missing_page(self):
+        self.wxr.wtp.add_page(
+            "Templat:t",
+            10,
+            '<span class="Latn" lang="en">[[eternal#Inggeris|eternal]]</span>',
+        )
+        self.wxr.wtp.add_page(
+            "abadi",
+            0,
+            """== Bahasa Melayu ==
+=== Takrifan ===
+# [[kekal]] untuk selamanya.
+=== Terjemahan ===
+* Inggeris: {{t|en|eternal}}""",
+        )
+        self.wxr.wtp.add_page("Abadi", 0, redirect_to="abadi")
+        page_data = parse_page(
+            self.wxr,
+            "baka",
+            """== Bahasa Melayu ==
+=== Takrifan ===
+# [[kekal]]
+=== Terjemahan ===
+{{ter-lihat|kekal selamanya|abadi-abadi|Abadi}}""",
+        )
+        self.assertEqual(
+            page_data[0]["translations"],
+            [
+                {
+                    "lang": "Inggeris",
+                    "lang_code": "en",
+                    "word": "eternal",
+                    "sense": "kekal selamanya",
+                    "source": "Abadi",
+                }
+            ],
+        )

@@ -133,3 +133,35 @@ class TestTrTranslation(TestCase):
                 {"lang": "Uygurca", "lang_code": "ug", "word": "kəbi"},
             ],
         )
+
+    def test_trans_see_missing_page(self):
+        self.wxr.wtp.add_page(
+            "acıkmak",
+            0,
+            """==Türkçe==
+===Eylem===
+# [[yemek]] [[yeme]] [[gerek]]sinimi [[duymak]]
+====Çeviriler====
+*İngilizce: [[become hungry]]""",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "açlık",
+            """==Türkçe==
+===Ad===
+# [[aç]] olma durumu
+====Çeviriler====
+{{çeviri yönlendirme|aç olmak|acıkmamak|acıkmak}}""",
+        )
+        self.assertEqual(
+            page_data[0]["translations"],
+            [
+                {
+                    "lang": "İngilizce",
+                    "lang_code": "en",
+                    "word": "become hungry",
+                    "sense": "aç olmak",
+                    "source": "acıkmak",
+                }
+            ],
+        )

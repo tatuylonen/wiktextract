@@ -158,7 +158,7 @@ def extract_trans_see_template(
             page_title = page_title[: page_title.index("#")]
         page_body = wxr.wtp.get_page_body(page_title, 0)
         if page_body is None:
-            return
+            continue
         root = wxr.wtp.parse(page_body)
         target_node = find_subpage_section(wxr, root, "Çeviriler")
         if target_node is not None:

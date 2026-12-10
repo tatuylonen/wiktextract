@@ -352,3 +352,41 @@ class TestZhTranslation(TestCase):
                 }
             ],
         )
+
+    def test_trans_see_redirect_and_missing_page(self):
+        self.wxr.wtp.add_page(
+            "Template:t",
+            10,
+            '<span class="Arab" lang="ar">[[لَيْلَك#阿拉伯語|لَيْلَك]]</span>',
+        )
+        self.wxr.wtp.add_page(
+            "丁香花",
+            0,
+            """==漢語==
+===名詞===
+# 丁香的花
+=====翻譯=====
+* 阿拉伯語：{{t|ar|لَيْلَك}}""",
+        )
+        self.wxr.wtp.add_page("丁香花兒", 0, redirect_to="丁香花")
+        data = parse_page(
+            self.wxr,
+            "丁香",
+            """==漢語==
+===名詞===
+# [[桃金孃]]
+=====翻譯=====
+{{trans-see|丁香花|紫丁香花|丁香花兒}}""",
+        )
+        self.assertEqual(
+            data[0]["translations"],
+            [
+                {
+                    "lang": "阿拉伯語",
+                    "lang_code": "ar",
+                    "sense": "丁香花",
+                    "word": "لَيْلَك",
+                    "source": "丁香花兒",
+                }
+            ],
+        )
