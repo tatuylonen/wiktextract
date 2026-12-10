@@ -112,3 +112,41 @@ class TestThTranslation(TestCase):
                 }
             ],
         )
+
+    def test_trans_see_redirect_and_missing_page(self):
+        self.wxr.wtp.add_page(
+            "แม่แบบ:t",
+            10,
+            '<span class="Latn" lang="en">[[frog#ภาษาอังกฤษ|frog]]</span>',
+        )
+        self.wxr.wtp.add_page(
+            "กบ",
+            0,
+            """== ภาษาไทย ==
+=== คำนาม ===
+# [[ชื่อ]]
+==== คำแปลภาษาอื่น ====
+* อังกฤษ: {{t|en|frog}}""",
+        )
+        self.wxr.wtp.add_page("กบ (สัตว์)", 0, redirect_to="กบ")
+        page_data = parse_page(
+            self.wxr,
+            "อึ่ง",
+            """== ภาษาไทย ==
+=== คำนาม ===
+# [[ชื่อ]]
+==== คำแปลภาษาอื่น ====
+{{trans-see|สัตว์|กบเขียด|กบ (สัตว์)}}""",
+        )
+        self.assertEqual(
+            page_data[0]["translations"],
+            [
+                {
+                    "word": "frog",
+                    "lang": "อังกฤษ",
+                    "lang_code": "en",
+                    "sense": "สัตว์",
+                    "source": "กบ (สัตว์)",
+                }
+            ],
+        )

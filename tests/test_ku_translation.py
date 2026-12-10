@@ -92,3 +92,37 @@ class TestKuTranslation(TestCase):
                 }
             ],
         )
+
+    def test_trans_see_redirect_and_missing_page(self):
+        self.wxr.wtp.add_page("Şablon:ziman", 10, "Kurmancî")
+        self.wxr.wtp.add_page(
+            "av",
+            0,
+            """== {{ziman|ku}} ==
+=== Navdêr ===
+# [[vexwarin|Vexwarin]]a bê[[reng]]
+==== Werger ====
+* [[bolognezî]]: [[âcua]]""",
+        )
+        self.wxr.wtp.add_page("avê", 0, redirect_to="av")
+        page_data = parse_page(
+            self.wxr,
+            "aw",
+            """== {{ziman|ku}} ==
+=== Navdêr ===
+# av
+==== Werger ====
+{{werger-bnr|av|awa|avê}}""",
+        )
+        self.assertEqual(
+            page_data[0]["translations"],
+            [
+                {
+                    "word": "âcua",
+                    "lang": "bolognezî",
+                    "lang_code": "unknown",
+                    "sense": "av",
+                    "source": "avê",
+                }
+            ],
+        )

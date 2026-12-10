@@ -151,3 +151,41 @@ class TestViTranslation(TestCase):
                 }
             ],
         )
+
+    def test_trans_see_redirect_and_missing_page(self):
+        self.wxr.wtp.add_page(
+            "Bản mẫu:t",
+            10,
+            '<span class="Latn" lang="en">[[geometry#Tiếng&#95;Anh|geometry]]</span>',
+        )
+        self.wxr.wtp.add_page(
+            "hình học",
+            0,
+            """==Tiếng Việt==
+===Danh từ===
+# Ngành liên quan đến
+====Dịch====
+* Tiếng Anh: {{t|en|geometry}}""",
+        )
+        self.wxr.wtp.add_page("Hình học", 0, redirect_to="hình học")
+        data = parse_page(
+            self.wxr,
+            "hình",
+            """==Tiếng Việt==
+===Danh từ===
+# Ngành
+====Dịch====
+{{trans-see|Ngành toán học|hình học phẳng|Hình học}}""",
+        )
+        self.assertEqual(
+            data[0]["translations"],
+            [
+                {
+                    "word": "geometry",
+                    "lang": "Tiếng Anh",
+                    "lang_code": "en",
+                    "sense": "Ngành toán học",
+                    "source": "Hình học",
+                }
+            ],
+        )

@@ -200,10 +200,10 @@ def extract_trans_see_template(
     for page_title in page_titles:
         if "#" in page_title:
             page_title = page_title[: page_title.index("#")]
-        page = wxr.wtp.get_page(page_title)
-        if page is None:
-            return
-        root = wxr.wtp.parse(page.body, pre_expand=True)
+        page_body = wxr.wtp.get_page_body(page_title, 0)
+        if page_body is None:
+            continue
+        root = wxr.wtp.parse(page_body, pre_expand=True)
         target_node = find_subpage_section(wxr, root, TRANSLATION_SECTIONS)
         if target_node is not None:
             extract_translation_section(
