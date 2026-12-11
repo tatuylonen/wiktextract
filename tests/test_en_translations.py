@@ -233,9 +233,10 @@ class EnTrTests(unittest.TestCase):
                     {
                         "word": "是",
                         "roman": "rrr",
-                        "lang": "Chinese Mandarin",
+                        "lang": "Chinese",
                         "code": "zh",  # DEPRECATED for "lang_code"
                         "lang_code": "zh",
+                        "tags": ["Mandarin"],
                     }
                 ]
             },
