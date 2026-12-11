@@ -15,14 +15,22 @@ def extracrt_form_section(
 ) -> None:
     for list_item_node in level_node.find_child_recursively(NodeKind.LIST_ITEM):
         sense_idx = ""
+        # A label applies to all following words until ";" or the next label
         raw_tags = []
+        tags_used = False
         find_form = False
         for child in list_item_node.children:
-            if isinstance(child, str) and child.startswith("["):
-                sense_idx, _ = extract_sense_index(child)
+            if isinstance(child, str):
+                if child.startswith("["):
+                    sense_idx, _ = extract_sense_index(child)
+                elif ";" in child:
+                    raw_tags.clear()
             elif isinstance(child, WikiNode) and child.kind == NodeKind.ITALIC:
                 raw_tag = clean_node(wxr, None, child)
                 if raw_tag.endswith(":"):
+                    if tags_used:
+                        raw_tags.clear()
+                        tags_used = False
                     raw_tags.append(raw_tag.removesuffix(":").strip())
             elif (
                 isinstance(child, WikiNode) and child.kind == NodeKind.LINK
@@ -40,11 +48,14 @@ def extracrt_form_section(
                     )
                     translate_raw_tags(form_data)
                     word_entry.forms.append(form_data)
-                    raw_tags.clear()
+                    tags_used = True
                     find_form = True
             elif isinstance(child, TemplateNode):
                 t_text = clean_node(wxr, word_entry, child)
                 if t_text.endswith(":"):
+                    if tags_used:
+                        raw_tags.clear()
+                        tags_used = False
                     raw_tags.append(t_text.removesuffix(":").strip())
 
         if not find_form:  # plain text
