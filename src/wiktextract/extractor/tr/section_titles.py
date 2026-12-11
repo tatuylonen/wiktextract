@@ -35,6 +35,20 @@ POS_DATA: dict[str, POSSubtitleData] = {
     "Sıral sayı": {"pos": "adj", "tags": ["ordinal"]},
     "Yanlış": {"pos": "unknown"},
     "Ön ek": {"pos": "prefix", "tags": ["morpheme"]},
+    # only used for Esperanto participles that are nouns
+    "Mastar": {"pos": "noun", "tags": ["participle"]},
+    "Ulaç": {"pos": "converb"},
+    "Tanımlık": {"pos": "article"},
+    "Yardımcı eylem": {"pos": "verb", "tags": ["auxiliary"]},
+    "İlgeç": {"pos": "prep"},
+    "Sayı": {"pos": "num"},
+    "Rakam": {"pos": "num"},
+    "Sıfat": {"pos": "adj"},
+    "ön ad": {"pos": "adj"},
+    "Ön Ad": {"pos": "adj"},
+    "Sayı Adı": {"pos": "num"},
+    "eylem": {"pos": "verb"},
+    "ad": {"pos": "noun"},
 }
 
 LINKAGE_SECTIONS = {
@@ -62,10 +76,31 @@ LINKAGE_SECTIONS = {
     "Kelime birliktelikleri": "derived",
     "İlgili kavramlar": "related",
     "İlgili kelimeler": "related",
+    "Türetilmiş Kavramlar": "derived",
+    "Türetilmiş sözcükler": "derived",
+    "Türetilmiş ifadeler": "derived",
+    "Birleşik eylemler": "derived",
+    "Sözcük Birliktelikleri": "derived",
+    "Eş anlamlı": "synonyms",
+    "Eş Anlamlılar": "synonyms",
+    "Semboller": "synonyms",
+    "Zıt kavramlar": "antonyms",
+    "Zıt anlamlar": "antonyms",
+    "Karşıt kavramlar": "antonyms",
+    "İlgili ifadeler": "related",
+    "İlgili terimler": "related",
+    "İlişkili sözcükler": "related",
+    "Bağlantılı kavramlar": "related",
+    "Benzer kavramlar": "related",
+    "Alternatif yazılışlar": "forms",
+    "Farklı Yazılışlar": "forms",
+    "Eskimiş yazılışlar": "forms",
 }
 
 LINKAGE_TAGS = {
     "Sembol": ["symbol"],
+    "Semboller": ["symbol"],
+    "Eskimiş yazılışlar": ["obsolete"],
     "Kısaltma": ["abbreviation"],
     "Bilimsel adı": ["scientific", "name"],
 }

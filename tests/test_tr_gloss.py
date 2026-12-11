@@ -21,6 +21,41 @@ class TestTrGloss(TestCase):
     def tearDown(self):
         self.wxr.wtp.close_db_conn()
 
+    def test_mastar_section(self):
+        self.wxr.wtp.add_page(
+            "Şablon:eo-çekim",
+            10,
+            "tekil şimdiki zaman isim-fiil etken çekimi: [[aboni]]",
+        )
+        page_data = parse_page(
+            self.wxr,
+            "abonanto",
+            """==Esperanto dili==
+===Mastar===
+# {{eo-çekim|abon|anto}}""",
+        )
+        self.assertEqual(
+            page_data,
+            [
+                {
+                    "word": "abonanto",
+                    "lang": "Esperanto dili",
+                    "lang_code": "eo",
+                    "pos": "noun",
+                    "pos_title": "Mastar",
+                    "tags": ["participle"],
+                    "senses": [
+                        {
+                            "glosses": [
+                                "tekil şimdiki zaman isim-fiil etken çekimi: "
+                                "aboni"
+                            ]
+                        }
+                    ],
+                }
+            ],
+        )
+
     def test_nested_list(self):
         self.wxr.wtp.add_page(
             "Şablon:t",
