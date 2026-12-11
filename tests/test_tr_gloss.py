@@ -719,3 +719,110 @@ Dışarıdan görülebilen büyük ve küçük dudaklar, [[klitoris]], [[vajina]
                     "====Açıklamalar====\n" + section,
                 )
                 self.assertNotIn("notes", page_data[0])
+
+    def test_example_section_quote(self):
+        page_data = parse_page(
+            self.wxr,
+            "sismograf",
+            """==Türkçe==
+===Ad===
+# [[depremyazar]]
+
+====Örnekler====
+# "Halk sanatçısı, halkın bir '''sismografı''' gibidir."- H. Taner.
+# ''"Bu '''sismograf''' bozuk."''- .
+# Yeni bir '''sismograf''' aldık.
+# """,
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {
+                    "glosses": ["depremyazar"],
+                    "examples": [
+                        {
+                            "text": "Halk sanatçısı, halkın bir sismografı "
+                            "gibidir.",
+                            "bold_text_offsets": [(27, 37)],
+                            "ref": "H. Taner.",
+                        },
+                        {
+                            "text": "Bu sismograf bozuk.",
+                            "bold_text_offsets": [(3, 12)],
+                        },
+                        {
+                            "text": "Yeni bir sismograf aldık.",
+                            "bold_text_offsets": [(9, 18)],
+                        },
+                    ],
+                }
+            ],
+        )
+
+    def test_example_section_translation(self):
+        page_data = parse_page(
+            self.wxr,
+            "mare",
+            """==İtalyanca==
+===Ad===
+# [[deniz]]
+
+====Örnekler====
+# ''un '''mare''' di [[preoccupazione|preoccupazioni]]'' → bir sürü kaygı (endişe)
+# ''Il '''mare''' è calmo.''
+::'''''Deniz''' sakin.''
+# mare blu : mavi deniz
+::[1] mare nero""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"][0]["examples"],
+            [
+                {
+                    "text": "un mare di preoccupazioni",
+                    "bold_text_offsets": [(3, 7)],
+                    "translation": "bir sürü kaygı (endişe)",
+                },
+                {
+                    "text": "Il mare è calmo.",
+                    "bold_text_offsets": [(3, 7)],
+                    "translation": "Deniz sakin.",
+                    "bold_translation_offsets": [(0, 5)],
+                },
+                {"text": "mare blu", "translation": "mavi deniz"},
+                {"text": "mare nero"},
+            ],
+        )
+
+    def test_example_section_several_senses(self):
+        page_data = parse_page(
+            self.wxr,
+            "mirasçı",
+            """==Türkçe==
+===Ad===
+# [[kalıtçı]]
+# [[varis]]
+
+====Örnekler====
+:[2] "Aradım buldum tarlanın '''mirasçısını'''."- N. Cumalı
+: Mirasçı geldi.""",
+        )
+        self.assertEqual(
+            page_data[0]["senses"],
+            [
+                {"glosses": ["kalıtçı"]},
+                {
+                    "glosses": ["varis"],
+                    "examples": [
+                        {
+                            "text": "Aradım buldum tarlanın mirasçısını.",
+                            "bold_text_offsets": [(23, 34)],
+                            "ref": "N. Cumalı",
+                        }
+                    ],
+                },
+                {
+                    "tags": ["no-gloss"],
+                    "examples": [{"text": "Mirasçı geldi."}],
+                },
+            ],
+        )

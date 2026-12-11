@@ -7,6 +7,7 @@ from wikitextprocessor.parser import LEVEL_KIND_FLAGS, LevelNode, NodeKind
 from ...page import clean_node
 from ...wxr_context import WiktextractContext
 from .etymology import extract_etymology_section
+from .example import extract_example_section
 from .inflection import extract_inflection_section
 from .linkage import extract_linkage_section
 from .models import Sense, WordEntry
@@ -72,6 +73,12 @@ def parse_section(
         extract_inflection_section(
             wxr, page_data[-1] if len(page_data) > 0 else base_data, level_node
         )
+    elif title_text == "Örnekler":
+        if (
+            len(page_data) > 0
+            and page_data[-1].lang_code == base_data.lang_code
+        ):
+            extract_example_section(wxr, page_data[-1], level_node)
     elif title_text not in [
         "Kaynakça",
         "Ek okumalar",
