@@ -385,6 +385,64 @@ class TestDeForms(TestCase):
             ],
         )
 
+    def test_form_label_applies_to_words_until_semicolon(self):
+        self.wxr.wtp.start_page("Gaius")
+        base_data = WordEntry(lang="Deutsch", lang_code="de", word="Gaius")
+        root = self.wxr.wtp.parse(":''älter:'' [[Caius]], [[Cajus]]; [[Gajus]]")
+        extracrt_form_section(self.wxr, base_data, root, ["alternative"])
+        self.assertEqual(
+            base_data.model_dump(exclude_defaults=True)["forms"],
+            [
+                {
+                    "form": "Caius",
+                    "tags": ["alternative"],
+                    "raw_tags": ["älter"],
+                },
+                {
+                    "form": "Cajus",
+                    "tags": ["alternative"],
+                    "raw_tags": ["älter"],
+                },
+                {"form": "Gajus", "tags": ["alternative"]},
+            ],
+        )
+
+    def test_form_new_label_replaces_used_label(self):
+        self.wxr.wtp.start_page("Zucker")
+        base_data = WordEntry(lang="Deutsch", lang_code="de", word="Zucker")
+        root = self.wxr.wtp.parse(
+            ":[[Zuckerchen]], ''[[umgangssprachlich]] [[veraltend]]:'' "
+            "[[Zuckerchen]], [[Zückerchen]], ''[[bayrisch]], "
+            "[[österreichisch]]:'' [[Zuckerl]], [[Zuckerle]]"
+        )
+        extracrt_form_section(self.wxr, base_data, root, ["diminutive"])
+        self.assertEqual(
+            base_data.model_dump(exclude_defaults=True)["forms"],
+            [
+                {"form": "Zuckerchen", "tags": ["diminutive"]},
+                {
+                    "form": "Zuckerchen",
+                    "tags": ["diminutive"],
+                    "raw_tags": ["umgangssprachlich veraltend"],
+                },
+                {
+                    "form": "Zückerchen",
+                    "tags": ["diminutive"],
+                    "raw_tags": ["umgangssprachlich veraltend"],
+                },
+                {
+                    "form": "Zuckerl",
+                    "tags": ["diminutive"],
+                    "raw_tags": ["bayrisch, österreichisch"],
+                },
+                {
+                    "form": "Zuckerle",
+                    "tags": ["diminutive"],
+                    "raw_tags": ["bayrisch, österreichisch"],
+                },
+            ],
+        )
+
     def test_transcription_section(self):
         self.wxr.wtp.add_page(
             "Vorlage:DIN 31634",
