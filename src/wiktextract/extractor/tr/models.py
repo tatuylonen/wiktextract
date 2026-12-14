@@ -86,6 +86,17 @@ class Hyphenation(TurkishBaseModel):
     raw_tags: list[str] = []
 
 
+class Descendant(TurkishBaseModel):
+    lang_code: str = Field(default="", description="Wiktionary language code")
+    lang: str = Field(default="", description="Language name")
+    word: str = ""
+    roman: str = ""
+    sense: str = ""
+    tags: list[str] = []
+    raw_tags: list[str] = []
+    descendants: list["Descendant"] = []
+
+
 class WordEntry(TurkishBaseModel):
     model_config = ConfigDict(title="Turkish Wiktionary")
     word: str = Field(description="Word string")
@@ -113,3 +124,4 @@ class WordEntry(TurkishBaseModel):
     idioms: list[Linkage] = []
     notes: list[str] = []
     anagrams: list[Linkage] = []
+    descendants: list[Descendant] = []
