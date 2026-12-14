@@ -21,6 +21,15 @@ class TableHeader:
 # Викисловарь:Шаблоны словоизменений
 
 
+def is_label_cell(cell: WikiNode) -> bool:
+    # Row labels written as "|" cells with the header color, like "Осн." in
+    # Шаблон:сущ kjh, Шаблон:сущ alt and Шаблон:сущ cjs
+    return (
+        cell.kind == NodeKind.TABLE_CELL
+        and cell.attrs.get("bgcolor", "").lower() == "#eef9ff"
+    )
+
+
 def parse_html_forms_table(
     wxr: WiktextractContext, word_entry: WordEntry, table_tag: HTMLNode
 ):
@@ -137,7 +146,10 @@ def parse_wikitext_forms_table(
     col_headers = []
     row_headers = []
     for row_index, row in enumerate(table.find_child(NodeKind.TABLE_ROW)):
-        row_has_data = row.contain_node(NodeKind.TABLE_CELL)
+        row_has_data = any(
+            not is_label_cell(cell)
+            for cell in row.find_child(NodeKind.TABLE_CELL)
+        )
         col_index = 0
         for header in chain(col_headers, row_headers):
             if (
@@ -152,7 +164,9 @@ def parse_wikitext_forms_table(
             cell_text = clean_node(wxr, None, cell_node)
             colspan = int(cell_node.attrs.get("colspan", "1"))
             rowspan = int(cell_node.attrs.get("rowspan", "1"))
-            if cell_node.kind == NodeKind.TABLE_CELL:
+            if cell_node.kind == NodeKind.TABLE_CELL and not is_label_cell(
+                cell_node
+            ):
                 pass
             elif not row_has_data:
                 col_headers.append(
@@ -182,6 +196,8 @@ def parse_wikitext_forms_table(
             ):
                 col_index += header.colspan
         for cell_node in row.find_child(NodeKind.TABLE_CELL):
+            if is_label_cell(cell_node):
+                continue
             colspan = int(cell_node.attrs.get("colspan", "1"))
             rowspan = int(cell_node.attrs.get("rowspan", "1"))
             cell_text = clean_node(wxr, None, cell_node)

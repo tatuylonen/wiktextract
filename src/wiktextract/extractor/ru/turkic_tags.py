@@ -22,10 +22,27 @@ BASHKIR: TagTranslations = TURKIC_LANGUAGES
 KYRGYZ: TagTranslations = TURKIC_LANGUAGES
 
 # kjh
-KHAKAS: TagTranslations = {"н.": "directive", **TURKIC_LANGUAGES}
+KHAKAS: TagTranslations = {
+    "н.": "directive",
+    "оруд.": "instrumental",  # орудийный
+    "прич.": "causal-final",  # причинный
+    "п.-с.": "prolative",  # продольно-сравнительный
+    **TURKIC_LANGUAGES,
+}
 
 # alt
-ALTAI: TagTranslations = TURKIC_LANGUAGES
+ALTAI: TagTranslations = {
+    "м.": "locative",  # местный
+    **TURKIC_LANGUAGES,
+}
+
+# cjs
+SHOR: TagTranslations = {
+    "п.-р.": "genitive",  # притяжательно-родительный
+    "н.-д.": "dative",  # направительно-дательный
+    "м.-в.": "locative",  # местно-временной
+    "с.-о.": ["comitative", "instrumental"],  # совместно-орудийный
+}
 
 # sah
 YAKUT: TagTranslations = {
