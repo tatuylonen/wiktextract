@@ -1161,9 +1161,9 @@ def to_math(text: str) -> str:
                 if len(radicand) > 1 and not radicand.isalnum():
                     radicand = "(" + radicand + ")"
                 v = root + radicand
-            elif re.match(r"\\(frac|binom)($|[0-9]|\b)", v):
+            elif re.match(r"\\([dtc]?frac|[dt]?binom)($|[0-9]|\b)", v):
                 m = re.match(
-                    r"\\(frac|binom)\s*(\\[a-zA-Z]+|\\.|.)\s*"
+                    r"\\([dtc]?frac|[dt]?binom)\s*(\\[a-zA-Z]+|\\.|.)\s*"
                     r"(\\[a-zA-Z]+|\\.|.)$",
                     v,
                 )
@@ -1171,6 +1171,7 @@ def to_math(text: str) -> str:
                     print("MATH FRAC/BINOM ERROR: {!r}".format(v))
                     return v
                 op, a, b = m.groups()
+                op = op.lstrip("dtc")  # \dfrac, \tfrac, \cfrac, \dbinom...
                 a = expand_group(a).strip()
                 b = expand_group(b).strip()
                 if len(a) > 1:
@@ -1215,7 +1216,7 @@ def to_math(text: str) -> str:
                 break
         for m in re.finditer(
             r"\s+|"
-            r"\\(?:frac|binom)\s*(\\[a-zA-Z]+|\\.|.)\s*"
+            r"\\(?:[dtc]?frac|[dt]?binom)\s*(\\[a-zA-Z]+|\\.|.)\s*"
             r"(\\dot\\(bigvee|cup|cap|lor|vee)|"
             r"\\not\\(subset|supset|subseteq|supseteq|in|ni|"
             r"preceq|succeq|vartrianglelefteq|"
