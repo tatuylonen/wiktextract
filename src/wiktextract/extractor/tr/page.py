@@ -6,6 +6,7 @@ from wikitextprocessor.parser import LEVEL_KIND_FLAGS, LevelNode, NodeKind
 
 from ...page import clean_node
 from ...wxr_context import WiktextractContext
+from .descendant import extract_descendant_section
 from .etymology import extract_etymology_section
 from .example import extract_example_section
 from .inflection import extract_inflection_section
@@ -78,6 +79,17 @@ def parse_section(
         )
     elif title_text == "Çekimleme":
         extract_inflection_section(
+            wxr, page_data[-1] if len(page_data) > 0 else base_data, level_node
+        )
+    elif title_text in [
+        "Uğradığı değişimler",
+        "Türevleri",
+        "Ardıllar",
+        "Mirasçılar",
+        "Diğer dillere geçmiş sözcükler",
+        "Descendants",
+    ]:
+        extract_descendant_section(
             wxr, page_data[-1] if len(page_data) > 0 else base_data, level_node
         )
     elif title_text == "Örnekler":
