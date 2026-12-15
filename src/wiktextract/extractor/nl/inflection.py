@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass
+from itertools import chain
 
 from wikitextprocessor.parser import (
     LEVEL_KIND_FLAGS,
@@ -55,7 +56,9 @@ def extract_noun_adj_table(
         wxr.wtp.node_to_wikitext(t_node), expand_all=True
     )
     column_headers = []
-    for table_node in expanded_node.find_child(NodeKind.TABLE):
+    for table_node in expanded_node.find_child_recursively_short(
+        NodeKind.TABLE
+    ):
         for row_node in table_node.find_child(NodeKind.TABLE_ROW):
             for header_node in row_node.find_child(NodeKind.TABLE_HEADER_CELL):
                 header_text = clean_node(wxr, None, header_node)
@@ -117,7 +120,7 @@ def extract_vervoeging_page(
     wxr: WiktextractContext, word_entry: WordEntry
 ) -> None:
     page = wxr.wtp.get_page(f"{wxr.wtp.title}/vervoeging", 0)
-    if page is None:
+    if page is None or page.body is None:
         return
     root = wxr.wtp.parse(page.body)
     table_templates = [
@@ -134,7 +137,7 @@ def extract_vervoeging_page(
         lang_name = clean_node(wxr, None, lang_level_node.largs)
         if lang_name != word_entry.lang:
             continue
-        for sense_level_node in lang_level_node.find_child_recursively(
+        for sense_level_node in lang_level_node.find_child_recursively_short(
             LEVEL_KIND_FLAGS
         ):
             sense = clean_node(wxr, None, sense_level_node.largs)
@@ -175,13 +178,21 @@ def extract_nlverb_template(
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(t_node), expand_all=True
     )
-    for link_node in expanded_node.find_child(NodeKind.LINK):
-        clean_node(wxr, word_entry, link_node)
+
+    for level_or_root in chain(
+        (expanded_node,),
+        expanded_node.find_child_recursively_short(NodeKind.LEVEL2),
+    ):
+        for link_node in level_or_root.find_child_recursively_short(
+            NodeKind.LINK
+        ):
+            _ = clean_node(wxr, word_entry, link_node)
+
     if t_node.template_name == "-dumverb-":
         extract_dumverb_table(wxr, word_entry, expanded_node, sense)
         return
 
-    for table_node in expanded_node.find_child(NodeKind.TABLE):
+    for table_node in expanded_node.find_child_recursively_short(NodeKind.TABLE):
         row_index = 0
         shared_tags = []
         shared_raw_tags = []
@@ -330,7 +341,7 @@ def extract_csadjc_comp_template(
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(t_node), expand_all=True
     )
-    for table in expanded_node.find_child(NodeKind.TABLE):
+    for table in expanded_node.find_child_recursively_short(NodeKind.TABLE):
         for row in table.find_child(NodeKind.TABLE_ROW):
             row_header = ""
             for cell_node in row.find_child(
@@ -378,7 +389,7 @@ def extract_dumverb_table(
     sense: str,
 ) -> None:
     table_node = expanded_node
-    for t_node in expanded_node.find_child(NodeKind.TABLE):
+    for t_node in expanded_node.find_child_recursively_short(NodeKind.TABLE):
         table_node = t_node
         break
     col_headers = []
