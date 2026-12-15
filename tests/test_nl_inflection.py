@@ -122,7 +122,8 @@ class TestNlInflection(TestCase):
         self.wxr.wtp.add_page(
             "Sjabloon:-nlverb-",
             10,
-            """{|class="infoboxlinks"
+            """==Nederlands==
+{|class="infoboxlinks"
 !colspan="9"| <big>[[WikiWoordenboek:Vervoeging|vervoeging]] van de bedrijvende vorm van [[achten#Nederlands|achten]]</big>
 |-
 !colspan="3" class="infoboxrijhoofding"| [[WikiWoordenboek:Infinitief|onbepaalde wijs]]

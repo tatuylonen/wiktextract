@@ -1,4 +1,4 @@
-from .models import WordEntry
+from .models import HasRawTags
 
 # https://nl.wiktionary.org/wiki/Categorie:Lemmasjablonen
 # https://nl.wiktionary.org/wiki/Categorie:Werkwoordsjablonen
@@ -396,7 +396,7 @@ TOPICS = {
 }
 
 
-def translate_raw_tags(data: WordEntry) -> None:
+def translate_raw_tags(data: HasRawTags) -> None:
     raw_tags = []
     for raw_tag in data.raw_tags:
         if raw_tag in TAGS:
