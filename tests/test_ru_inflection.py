@@ -639,3 +639,46 @@ class TestLinkage(TestCase):
                 {"form": "муосталардааҕар", "tags": ["plural", "comparative"]},
             ],
         )
+
+    def test_label_cells(self):
+        # https://github.com/tatuylonen/wiktextract/issues/1758
+        # https://ru.wiktionary.org/wiki/от (Shor)
+        # Case labels are "|" cells with the header color, not "!" cells
+        self.wxr.wtp.add_page(
+            "Шаблон:сущ cjs",
+            10,
+            """{| style="float:right;" cellpadding="3" rules="all" width="210"
+! bgcolor="#eef9ff" width="30%" | [[падеж]]
+! bgcolor="#eef9ff" width="35%" | ед.&nbsp;ч.
+! bgcolor="#eef9ff" width="35%" | мн.&nbsp;ч.
+|-
+| bgcolor="#eef9ff" | [[притяжательно-родительный|П.-Р.]]
+| bgcolor="#ffffff" | оттың
+| bgcolor="#ffffff" | оттардың
+|-
+| bgcolor="#EEF9FF" | [[совместно-орудийный|С.-О.]]
+| bgcolor="#ffffff" | отпа
+| bgcolor="#ffffff" | оттарба
+|}""",
+        )
+        self.wxr.wtp.start_page("от")
+        root = self.wxr.wtp.parse("{{сущ cjs}}")
+        word_entry = WordEntry(
+            word="от", pos="noun", lang_code="cjs", lang="Шорский"
+        )
+        extract_morphological_section(self.wxr, [word_entry], root)
+        self.assertEqual(
+            [f.model_dump(exclude_defaults=True) for f in word_entry.forms],
+            [
+                {"form": "оттың", "tags": ["singular", "genitive"]},
+                {"form": "оттардың", "tags": ["plural", "genitive"]},
+                {
+                    "form": "отпа",
+                    "tags": ["singular", "comitative", "instrumental"],
+                },
+                {
+                    "form": "оттарба",
+                    "tags": ["plural", "comitative", "instrumental"],
+                },
+            ],
+        )

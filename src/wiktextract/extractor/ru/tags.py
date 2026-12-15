@@ -653,6 +653,7 @@ overlays: dict[str, TagTranslations] = {
         "Altai": turkic.ALTAI,
         "Yakut": turkic.YAKUT,
         "Kumyk": turkic.KUMYK,
+        "Shor": turkic.SHOR,
     }.items()
 }
 
