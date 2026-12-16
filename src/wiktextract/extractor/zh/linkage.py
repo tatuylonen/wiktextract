@@ -290,7 +290,7 @@ def process_l_template(
     t_node: TemplateNode,
     sense: str,
     raw_tags: list[str] = [],
-) -> None:
+) -> list[Linkage]:
     # https://zh.wiktionary.org/wiki/Template:l
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(t_node), expand_all=True
@@ -421,7 +421,7 @@ def process_linkage_templates_in_gloss(
 
 def extract_ja_r_multi_template(
     wxr: WiktextractContext, template_node: TemplateNode, sense: str
-) -> Linkage:
+) -> list[Linkage]:
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(template_node), expand_all=True
     )

@@ -2,9 +2,10 @@ from collections import ChainMap
 
 from mediawiki_langcodes import name_to_code
 
+from wiktextract.protocols import HasRawTags
+
 from . import turkic_tags as turkic
 from .misc_types import TagTranslations
-from .models import HasRawTags
 
 # https://ru.wiktionary.org/wiki/Викисловарь:Условные_сокращения
 # Стиль

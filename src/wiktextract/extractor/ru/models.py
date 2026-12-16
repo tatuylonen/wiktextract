@@ -3,11 +3,6 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class HasRawTags(Protocol):
-    raw_tags: list[str] = []
-    tags: list[str] = []
-
-
 class BaseModelWrap(BaseModel):
     model_config = ConfigDict(
         extra="forbid",

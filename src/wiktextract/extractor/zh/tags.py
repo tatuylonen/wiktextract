@@ -1,3 +1,5 @@
+from wiktextract.protocols import HasRawTags
+
 from .models import WordEntry
 from .topics import LABEL_TOPICS
 
@@ -644,7 +646,7 @@ TOPICS = {
 }
 
 
-def translate_raw_tags(data: WordEntry) -> WordEntry:
+def translate_raw_tags(data: HasRawTags) -> None:
     raw_tags = []
     for raw_tag in data.raw_tags:
         if raw_tag in TAGS:
@@ -658,7 +660,6 @@ def translate_raw_tags(data: WordEntry) -> WordEntry:
         elif raw_tag not in raw_tags:
             raw_tags.append(raw_tag)
     data.raw_tags = raw_tags
-    return data
 
 
 # https://zh.wiktionary.org/wiki/Template:T
