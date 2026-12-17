@@ -306,6 +306,18 @@ class CleanTests(unittest.TestCase):
         v = clean_value(self.wxr, v)
         self.assertEqual(v, "binom(n, k)")
 
+    def test_cv_math_display_text_frac(self):
+        for cmd in ("dfrac", "tfrac", "cfrac"):
+            with self.subTest(cmd=cmd):
+                v = rf"<math>\{cmd}{{1}}{{2}}</math>"
+                self.assertEqual(clean_value(self.wxr, v), "1/2")
+
+    def test_cv_math_display_text_binom(self):
+        for cmd in ("dbinom", "tbinom"):
+            with self.subTest(cmd=cmd):
+                v = rf"<math>\{cmd}{{n}}{{k}}</math>"
+                self.assertEqual(clean_value(self.wxr, v), "binom(n, k)")
+
     def test_cv_math_binom_symbols(self):
         v = r"<math>\binom\alpha\beta</math>"
         v = clean_value(self.wxr, v)
