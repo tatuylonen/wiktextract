@@ -33,8 +33,8 @@ def extract_linkage_section(
         elif isinstance(node, TemplateNode):
             if node.template_name in ["s", "sense"]:
                 sense = clean_node(wxr, None, node).strip("()： ")
-            elif node.template_name == "zh-dial":
-                linkage_list.extend(extract_zh_dial_template(wxr, node, sense))
+            elif node.template_name == "dial syn":
+                linkage_list.extend(extract_dial_template(wxr, node, sense))
             elif re.fullmatch(
                 r"(?:col|der|rel)\d", node.template_name, re.I
             ) or node.template_name.endswith("-saurus"):
@@ -138,7 +138,7 @@ def process_linkage_list_item(
     return sense, linkage_list
 
 
-def extract_zh_dial_template(
+def extract_dial_template(
     wxr: WiktextractContext, template_node: TemplateNode, sense: str
 ) -> list[Linkage]:
     from .pronunciation import split_zh_pron_raw_tag
@@ -150,11 +150,9 @@ def extract_zh_dial_template(
     for table_node in expanded_node.find_child_recursively(NodeKind.TABLE):
         is_note_row = False
         note_tags = {}
-        for row_node in table_node.find_child(NodeKind.TABLE_ROW):
-            for cell_node in row_node.find_child(
-                NodeKind.TABLE_HEADER_CELL | NodeKind.TABLE_CELL
-            ):
-                if cell_node.kind == NodeKind.TABLE_HEADER_CELL:
+        for row_node in table_node.find_html_recursively("tr"):
+            for cell_node in row_node.find_html(["th", "td"]):
+                if cell_node.tag == "th":
                     is_note_row = clean_node(wxr, None, cell_node) == "註解"
                 elif is_note_row:
                     for note_str in clean_node(wxr, None, cell_node).split(";"):
@@ -166,26 +164,41 @@ def extract_zh_dial_template(
                                 note_tags[note_symbol] = note
         lang_tags = []
         region_tags = []
-        for row_node in table_node.find_child(NodeKind.TABLE_ROW):
-            if not row_node.contain_node(NodeKind.TABLE_CELL):
+        for row_node in table_node.find_html_recursively("tr"):
+            if not any(n for n in row_node.find_html("td")):
                 continue  # skip header row
-            for header_node in row_node.find_child(NodeKind.TABLE_HEADER_CELL):
+            headers = list(row_node.find_html("th"))
+            if len(headers) == 1:
+                lang_th = None
+                region_th = headers[0]
+            elif len(headers) > 1:
+                lang_th, region_th = headers[:2]
+            else:
+                lang_th, region_th = None, None
+            if lang_th is not None:
                 lang_tags = split_zh_pron_raw_tag(
-                    clean_node(wxr, None, header_node)
+                    clean_node(wxr, None, lang_th)
+                )
+            if region_th is not None:
+                region_tags = split_zh_pron_raw_tag(
+                    clean_node(wxr, None, region_th)
                 )
             if lang_tags == ["註解"]:  # skip last note row
                 continue
-            for cell_node in row_node.find_child(NodeKind.TABLE_CELL):
-                for link_node in cell_node.find_child(NodeKind.LINK):
-                    region_tags = split_zh_pron_raw_tag(
-                        clean_node(wxr, None, link_node)
-                    )
+            if not region_tags:
+                # Template:dial seems to consistenly have lang/region headers
+                # except the first one which is combined and which gets
+                # put as "region", which doesn't matter because they
+                # get mixed together anyhow
+                continue
+            for cell_node in row_node.find_html("td"):
                 for span_tag in cell_node.find_html("span"):
                     span_text = clean_node(wxr, None, span_tag)
                     if span_text == "":
                         continue
                     if (
                         span_tag.attrs.get("lang", "") == "zh"
+                        # Skip identical forms, they're not interesting
                         and span_text != wxr.wtp.title
                     ):
                         l_data = Linkage(word=span_text, sense=sense)
@@ -290,7 +303,7 @@ def process_l_template(
     t_node: TemplateNode,
     sense: str,
     raw_tags: list[str] = [],
-) -> None:
+) -> list[Linkage]:
     # https://zh.wiktionary.org/wiki/Template:l
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(t_node), expand_all=True
@@ -421,7 +434,7 @@ def process_linkage_templates_in_gloss(
 
 def extract_ja_r_multi_template(
     wxr: WiktextractContext, template_node: TemplateNode, sense: str
-) -> Linkage:
+) -> list[Linkage]:
     expanded_node = wxr.wtp.parse(
         wxr.wtp.node_to_wikitext(template_node), expand_all=True
     )

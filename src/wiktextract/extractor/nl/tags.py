@@ -1,4 +1,4 @@
-from .models import HasRawTags
+from wiktextract.protocols import HasRawTags
 
 # https://nl.wiktionary.org/wiki/Categorie:Lemmasjablonen
 # https://nl.wiktionary.org/wiki/Categorie:Werkwoordsjablonen
