@@ -340,6 +340,16 @@ class CleanTests(unittest.TestCase):
         print(ascii(v))
         self.assertEqual(v, "x ᪲")
 
+    def test_cv_math_spacing_commands(self):
+        for v, expected in (
+            (r"<math>\int_0^1 f(x)\,dx</math>", "∫₀¹f(x) dx"),
+            (r"<math>a\;b</math>", "a b"),
+            (r"<math>a\:b</math>", "a b"),
+            (r"<math>a\!b</math>", "ab"),
+        ):
+            with self.subTest(v=v):
+                self.assertEqual(clean_value(self.wxr, v), expected)
+
     def test_cv_math8(self):
         v = r"<math>4 7</math>"
         v = clean_value(self.wxr, v)

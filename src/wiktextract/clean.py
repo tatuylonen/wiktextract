@@ -167,6 +167,10 @@ def to_chem(text: str) -> str:
 # Mapping from Latex names to Unicode characters/strings.  This is the
 # default mapping (some cases are handled specially in the code).
 math_map: dict[str, str] = {
+    ",": " ",
+    ":": " ",
+    ";": " ",
+    "!": "",
     # XXX should probably change greek characters to non-slanted ones?
     "AC": "∿",
     "APLcomment": "⍝",
