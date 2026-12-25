@@ -1530,6 +1530,34 @@ class HeadTests(unittest.TestCase):
             },
         )
 
+    def test_etymon_in_sibling_heads(self):
+        self.wxr.wtp.add_page("Template:etymon", 10, "<span></span>")
+        self.wxr.wtp.add_page("Template:head", 10, "'''{{PAGENAME}}'''")
+        for pos in ("Root", "Suffix"):
+            with self.subTest(pos=pos):
+                entries = parse_page(
+                    self.wxr,
+                    "Reconstruction:Proto-Indo-European/sep-",
+                    f"""==Proto-Indo-European==
+==={pos}===
+{{{{etymon|ine-pro|id=taste}}}}
+{{{{head|ine-pro|{pos.lower()}}}}}
+# to taste
+
+==={pos}===
+{{{{etymon|ine-pro|id=care}}}}
+{{{{head|ine-pro|{pos.lower()}}}}}
+# to care
+""",
+                )
+                self.assertEqual(
+                    [
+                        [t["args"]["id"] for t in e["etymology_templates"]]
+                        for e in entries
+                    ],
+                    [["taste"], ["care"]],
+                )
+
     def test_etymon_in_head(self):
         self.wxr.wtp.add_page(
             "Template:etymon",

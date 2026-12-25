@@ -3305,7 +3305,7 @@ def parse_language(
                 ):
                     extract_ja_kanjitab_template(wxr, node, select_data())
                 elif node.template_name in ETYMOLOGY_TEMPLATES_IN_HEADS:
-                    add_clean_etymon_template(wxr, etym_data, node)
+                    add_clean_etymon_template(wxr, select_data(), node)
 
             if not isinstance(node, LevelNode):
                 # XXX handle e.g. wikipedia links at the top of a language
