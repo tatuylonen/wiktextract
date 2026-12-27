@@ -286,8 +286,11 @@ COMPARISON_TAGS = {
     # Vorlage:Deutsch Adjektiv Übersicht
     # Vorlage:Deklinationsseite Adjektiv
     "Positiv": "positive",
+    "Positivs": "positive",
     "Komparativ": "comparative",
+    "Komparativs": "comparative",
     "Superlativ": "superlative",
+    "Superlativs": "superlative",
 }
 
 DECLENSION_TAGS = {
@@ -296,6 +299,9 @@ DECLENSION_TAGS = {
     "Starke Deklination": "strong",
     "Schwache Deklination": "weak",
     "Gemischte Deklination": "mixed",
+    "starken": "strong",
+    "schwachen": "weak",
+    "gemischten": "mixed",
 }
 
 OTHER_TAGS = {
