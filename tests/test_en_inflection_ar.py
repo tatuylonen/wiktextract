@@ -238,6 +238,52 @@ class EnArInflTests(unittest.TestCase):
 
         self.assertEqual(expected, ret)
 
+    def test_arabic_noun_dual(self):
+        # 2026-12-27: shortened from https://en.wiktionary.org/wiki/قدم
+        ret = self.xinfl(
+            "قدم",
+            "Arabic",
+            "noun",
+            "Declension",
+            """
+{| class="inflection-table"
+|-
+! rowspan="2" | singular
+! colspan="2" | basic singular triptote
+|-
+! indefinite
+! definite
+|-
+! nominative
+| قَدَمٌ
+| الْقَدَمُ
+|-
+! dual
+! indefinite
+! definite
+|-
+! nominative
+| قَدَمَانِ
+| الْقَدَمَانِ
+|}
+""",
+        )
+        forms = [(form["form"], form["tags"]) for form in ret["forms"][1:]]
+        expected = [
+            ("قَدَمٌ", ["indefinite", "nominative", "singular", "triptote"]),
+            ("الْقَدَمُ", ["definite", "nominative", "singular", "triptote"]),
+            # FIXME: the dual should not get the header of the singular
+            (
+                "قَدَمَانِ",
+                ["dual", "indefinite", "nominative", "singular", "triptote"],
+            ),
+            (
+                "الْقَدَمَانِ",
+                ["definite", "dual", "nominative", "singular", "triptote"],
+            ),
+        ]
+        self.assertEqual(expected, forms)
+
     def test_arabic_verb1(self):
         ret = self.xinfl(
             "أبلع",
