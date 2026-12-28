@@ -176,17 +176,31 @@ def process_form_of_list_item(
         for str_node in list_item_node.children:
             if isinstance(str_node, str) and len(str_node.strip()) > 0:
                 pos_data = {}
-                for sense_word in str_node.split():
-                    if sense_word in FORM_OF_POS_STRINGS:
-                        pos_data = FORM_OF_POS_STRINGS[sense_word]
-                    elif sense_word in POS_DATA:
-                        pos_data = POS_DATA[sense_word]
-                    elif sense_word in TAGS:
-                        tr_tag = TAGS[sense_word]
-                        if isinstance(tr_tag, str):
-                            sense.tags.append(tr_tag)
-                        elif isinstance(tr_tag, list):
-                            sense.tags.extend(tr_tag)
+                sense_words = str_node.split()
+                i = 0
+                while i < len(sense_words):
+                    matched = 0
+                    for n in (3, 2, 1):
+                        if i + n > len(sense_words):
+                            continue
+                        phrase = " ".join(sense_words[i : i + n])
+                        if phrase in FORM_OF_POS_STRINGS:
+                            pos_data = FORM_OF_POS_STRINGS[phrase]
+                            matched = n
+                            break
+                        if phrase in POS_DATA:
+                            pos_data = POS_DATA[phrase]
+                            matched = n
+                            break
+                        if phrase in TAGS:
+                            tr_tag = TAGS[phrase]
+                            if isinstance(tr_tag, str):
+                                sense.tags.append(tr_tag)
+                            elif isinstance(tr_tag, list):
+                                sense.tags.extend(tr_tag)
+                            matched = n
+                            break
+                    i += matched or 1
                 if len(pos_data) > 0 and word_entry.pos == "unknown":
                     word_entry.pos = pos_data["pos"]
                     word_entry.tags.extend(pos_data.get("tags", []))

@@ -321,6 +321,8 @@ class TestDEGloss(unittest.TestCase):
                                 "nominative",
                                 "singular",
                                 "feminine",
+                                "strong",
+                                "positive",
                                 "form-of",
                             ],
                         },
@@ -334,6 +336,8 @@ class TestDEGloss(unittest.TestCase):
                                 "accusative",
                                 "singular",
                                 "feminine",
+                                "strong",
+                                "positive",
                                 "form-of",
                             ],
                         },
@@ -341,6 +345,46 @@ class TestDEGloss(unittest.TestCase):
                     "tags": ["form-of"],
                     "word": "konjugierte",
                 }
+            ],
+        )
+
+    def test_form_of_multiword_and_declined_tags(self):
+        self.wxr.wtp.add_page("Vorlage:Sprache", 10, "{{{1}}}")
+        self.wxr.wtp.add_page("Vorlage:Wortart", 10, "{{{1}}}")
+        self.assertEqual(
+            parse_page(
+                self.wxr,
+                "liebtest",
+                """== liebtest ({{Sprache|Deutsch}}) ==
+=== {{Wortart|Konjugierte Form|Deutsch}} ===
+====Grammatische Merkmale====
+*2. Person Singular Konjunktiv II Präteritum Aktiv des Verbs '''[[lieben]]'''""",
+            )[0]["senses"][0]["tags"],
+            [
+                "second-person",
+                "singular",
+                "subjunctive-ii",
+                "past",
+                "active",
+                "form-of",
+            ],
+        )
+        self.assertEqual(
+            parse_page(
+                self.wxr,
+                "liebes",
+                """== liebes ({{Sprache|Deutsch}}) ==
+=== {{Wortart|Deklinierte Form|Deutsch}} ===
+====Grammatische Merkmale====
+*Nominativ Singular Neutrum der starken Deklination des Positivs des Adjektivs '''[[lieb]]'''""",
+            )[0]["senses"][0]["tags"],
+            [
+                "nominative",
+                "singular",
+                "neuter",
+                "strong",
+                "positive",
+                "form-of",
             ],
         )
 
