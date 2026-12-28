@@ -1091,6 +1091,8 @@ def compute_coltags(
     used = set()
     coltags: list[tuple[str, ...]] = [()]
     last_header_row = 1000000
+    # Categories collected before going up to the headers of another section
+    section_cats: set[str] = set()
     # Iterate through the headers in reverse order, i.e., headers lower in the
     # table (closer to the cell) first.
     row_tagsets: list[tuple[str, ...]] = [()]
@@ -1302,18 +1304,25 @@ def compute_coltags(
             coltags = ret
             row_tagsets = [()]
             row_tagsets_rownum = hdrspan.rownum
+        # new_cats is for the new tags (higher up in the table)
+        new_cats = tagset_cats(tagsets)
+        # cur_cats is for the tags already collected (lower in the table)
+        cur_cats = tagset_cats(coltags)
+        if hdrspan.rownum + 1 < last_header_row:
+            section_cats = cur_cats
         # Merge into coltags
-        if hdrspan.all_headers_row and hdrspan.rownum + 1 == last_header_row:
+        if (
+            hdrspan.all_headers_row
+            and hdrspan.rownum + 1 == last_header_row
+            # Let number-number stop below (cf. قدم/Arabic/Noun: dual)
+            and not ("number" in section_cats and "number" in new_cats)
+        ):
             # If this row is all headers and immediately preceeds the last
             # header we accepted, take any header from there.
             row_tagsets = and_tagsets(lang, pos, row_tagsets, tagsets)
             if celltext == debug_cell_text:
                 print("merged (next header row): {}".format(row_tagsets))
         else:
-            # new_cats is for the new tags (higher up in the table)
-            new_cats = tagset_cats(tagsets)
-            # cur_cats is for the tags already collected (lower in the table)
-            cur_cats = tagset_cats(coltags)
             if celltext == debug_cell_text:
                 print(
                     "row={} start={} colspan={} tagsets={} coltags={} "

@@ -272,15 +272,8 @@ class EnArInflTests(unittest.TestCase):
         expected = [
             ("قَدَمٌ", ["indefinite", "nominative", "singular", "triptote"]),
             ("الْقَدَمُ", ["definite", "nominative", "singular", "triptote"]),
-            # FIXME: the dual should not get the header of the singular
-            (
-                "قَدَمَانِ",
-                ["dual", "indefinite", "nominative", "singular", "triptote"],
-            ),
-            (
-                "الْقَدَمَانِ",
-                ["definite", "dual", "nominative", "singular", "triptote"],
-            ),
+            ("قَدَمَانِ", ["dual", "indefinite", "nominative"]),
+            ("الْقَدَمَانِ", ["definite", "dual", "nominative"]),
         ]
         self.assertEqual(expected, forms)
 
